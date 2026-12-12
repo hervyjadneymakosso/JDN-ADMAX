@@ -1,7 +1,7 @@
 /* Configuration publique Supabase.
-   Remplace ces deux valeurs par celles de ton projet Supabase.
-   N'ajoute JAMAIS la clé service_role ici. */
+   La clé publishable peut être utilisée dans le navigateur.
+   Ne jamais ajouter une clé secret ou service_role dans ce fichier. */
 window.JDN_CONFIG = {
-  SUPABASE_URL: "https://TON-PROJET.supabase.co",
-  SUPABASE_ANON_KEY: "COLLE_ICI_TA_CLE_ANON_OU_PUBLISHABLE"
+  SUPABASE_URL: "https://tsfwfpufvtqmukmjmpef.supabase.co",
+  SUPABASE_ANON_KEY: "sb_publishable_H8pVCiHjBSem77dF6IR1mQ_1exbJYet"
 };
