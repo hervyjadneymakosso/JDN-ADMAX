@@ -30,7 +30,7 @@
  btn.addEventListener("click",async()=>{
    btn.disabled=true;btn.textContent="Ouverture…";
    try{
-     const {data,error:rpcError}=await client.rpc("register_tracking_click",{p_token:token});
+     let visitorKey="";try{visitorKey=localStorage.getItem("jdnexia_visitor_key")||"";if(!visitorKey){visitorKey=crypto.randomUUID();localStorage.setItem("jdnexia_visitor_key",visitorKey)}}catch(_){visitorKey=crypto.randomUUID()}const {data,error:rpcError}=await client.rpc("register_tracking_click",{p_token:token,p_visitor_key:visitorKey});
      if(rpcError)throw rpcError;
      if(!data?.destination_url)throw new Error("Destination indisponible.");
      if(data.accepted){message.textContent="Clic qualifié enregistré. Redirection…";}
