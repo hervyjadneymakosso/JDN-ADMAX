@@ -4,16 +4,23 @@
 @media(max-width:850px){.hero{grid-template-columns:1fr;text-align:center}.hero p{margin:auto}.actions{justify-content:center}.hero-logo{height:310px}.hero-logo img{width:230px;height:230px}.halo{width:310px;height:230px}.three{grid-template-columns:1fr}.rule-grid{grid-template-columns:repeat(2,1fr)}.app-layout{grid-template-columns:1fr}.sidebar{padding:12px 14px}.side-user{padding-bottom:10px}.sidebar nav{display:flex;overflow:auto;padding:12px 0 2px}.nav-item{white-space:nowrap}.side-foot{display:none}.workspace{padding:25px 5%}.dashboard-grid{grid-template-columns:repeat(2,1fr)}.mobile-logout{display:block}}
 @media(max-width:520px){.header{padding:0 4%}.header-right{gap:5px}.header-right .btn{padding:9px 10px;font-size:10px}.state{display:none}.brand{font-size:15px}.brand img{width:35px;height:35px}.hero h1{font-size:47px}.rule-grid{grid-template-columns:1fr}.form-grid{grid-template-columns:1fr}.form-grid .wide{grid-column:auto}.workspace-head h1{font-size:24px}.footer{flex-wrap:wrap;gap:8px}}
 
-.intro-splash{position:fixed;inset:0;z-index:9999;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;animation:introFade .55s ease 1.65s forwards}
-.intro-mark{width:112px;height:112px;border-radius:28px;background:#fff;display:grid;place-items:center;box-shadow:0 18px 55px rgba(18,45,91,.13);animation:introPop 1s cubic-bezier(.2,.8,.2,1) both}
-.intro-mark img{width:82px;height:82px;object-fit:contain}
-.intro-name{font:700 25px Arial,Helvetica,sans-serif;letter-spacing:1px;color:#12203a}
-.intro-name b{color:#ff8500}
-.intro-line{height:3px;width:125px;background:#e8edf5;border-radius:10px;overflow:hidden}
-.intro-line span{display:block;height:100%;width:40%;background:#0756d8;border-radius:10px;animation:introProgress 1.3s ease both}
-@keyframes introPop{from{opacity:0;transform:scale(.72) rotate(-8deg)}to{opacity:1;transform:scale(1) rotate(0)}}
-@keyframes introProgress{from{transform:translateX(-130%)}to{transform:translateX(260%)}}
-@keyframes introFade{to{opacity:0;visibility:hidden;pointer-events:none}}
+/* Animation réservée à l'écran d'ouverture du site */
+.intro-splash{position:fixed;inset:0;z-index:9999;overflow:hidden;background:radial-gradient(circle at 50% 42%,#153d78 0,#0b2854 42%,#061832 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:17px;animation:introExit .7s cubic-bezier(.7,0,.2,1) 2.55s forwards}
+.intro-splash:before,.intro-splash:after{content:"";position:absolute;width:270px;height:270px;border:1px solid #ffffff20;border-radius:50%;animation:introOrbit 2.8s ease-out both}
+.intro-splash:after{width:350px;height:350px;animation-delay:.12s;opacity:.55}
+.intro-mark{position:relative;z-index:1;width:116px;height:116px;border-radius:30px;background:#fff;display:grid;place-items:center;box-shadow:0 18px 65px #0005,0 0 38px #66a7ff45;animation:introLogo .9s cubic-bezier(.16,1,.3,1) both}
+.intro-mark img{width:86px;height:86px;object-fit:contain}
+.intro-name{position:relative;z-index:1;font:800 25px Arial,Helvetica,sans-serif;letter-spacing:3px;color:#fff;opacity:0;animation:introName .65s ease .55s forwards}
+.intro-name b{color:#ff9a25}
+.intro-line{position:relative;z-index:1;height:3px;width:132px;background:#ffffff30;border-radius:10px;overflow:hidden;opacity:0;animation:introAppear .3s ease .8s forwards}
+.intro-line span{display:block;height:100%;width:38%;background:linear-gradient(90deg,#ff9226,#fff);border-radius:10px;animation:introProgress 1.35s cubic-bezier(.4,0,.2,1) .85s both}
+@keyframes introLogo{0%{opacity:0;transform:translateY(24px) scale(.72) rotate(-9deg)}65%{opacity:1;transform:translateY(-5px) scale(1.06) rotate(2deg)}100%{opacity:1;transform:translateY(0) scale(1) rotate(0)}}
+@keyframes introName{from{opacity:0;transform:translateY(12px);letter-spacing:9px}to{opacity:1;transform:translateY(0);letter-spacing:3px}}
+@keyframes introAppear{to{opacity:1}}
+@keyframes introProgress{from{transform:translateX(-120%)}to{transform:translateX(340%)}}
+@keyframes introOrbit{0%{opacity:0;transform:scale(.55)}35%{opacity:.8}100%{opacity:0;transform:scale(1.35)}}
+@keyframes introExit{to{opacity:0;visibility:hidden;pointer-events:none;transform:translateY(-8px)}}
+@media(prefers-reduced-motion:reduce){.intro-splash,.intro-mark,.intro-name,.intro-line,.intro-line span,.intro-splash:before,.intro-splash:after{animation-duration:.01ms!important;animation-delay:0ms!important}}
 
 /* JDN ADMAX notifications et page de suivi */
 .notice{padding:14px 15px;border:1px solid var(--line);border-radius:11px;margin:10px 0;background:#fff}
