@@ -308,3 +308,6 @@ th{font-size:11px}td{font-size:14px;padding:14px 11px}
 /* Interface de récupération JDN ADMAX */
 #recoverByCodeBtn{display:block;margin:8px auto;color:#0866ff;font-weight:650}
 .recovery-code{margin:18px 0;padding:18px 12px;text-align:center;border:1px dashed #0866ff;border-radius:12px;background:#eaf2ff;color:#0649ad;font:800 25px ui-monospace,monospace;letter-spacing:3px;overflow-wrap:anywhere}
+
+.support-float{position:fixed;right:18px;bottom:18px;z-index:50;border:0;border-radius:999px;padding:13px 18px;background:#16a34a;color:#fff;font-size:13px;font-weight:750;box-shadow:0 8px 25px #0002;cursor:pointer}.support-float:hover{filter:brightness(.95);transform:translateY(-2px)}
+@media(max-width:520px){.support-float{right:12px;bottom:12px;padding:11px 14px;font-size:12px}}
