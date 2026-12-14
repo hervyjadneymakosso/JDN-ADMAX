@@ -135,7 +135,7 @@ async function renderAdmin(v,root){
  const target=$("#adminUserResults"),search=$("#adminUserSearch");
  const drawUsers=term=>{const q=(term||"").trim().toLowerCase(),filtered=(rows||[]).filter(u=>[u.full_name,u.email,u.phone,u.city,u.id,u.role].some(v=>String(v||"").toLowerCase().includes(q)));
  let html='<div class="table-wrap"><table><thead><tr><th>Nom complet</th><th>E-mail</th><th>Téléphone</th><th>Rôle</th><th>État</th><th>Actions</th></tr></thead><tbody>';
- filtered.forEach(u=>{html+='<tr><td>'+esc(u.full_name||"—")+'</td><td>'+esc(u.email||"—")+'</td><td>'+esc(u.phone||"—")+'</td><td>'+esc(u.role||"—")+'</td><td>'+(u.is_suspended?"Suspendu":"Actif")+'</td><td><button class="btn ghost btn-small" data-user-details="'+u.id+'">Voir</button> <button class="btn primary btn-small" data-recovery-code="'+u.id+'">Générer un code</button> ';
+ filtered.forEach(u=>{html+='<tr><td>'+esc(u.full_name||"—")+'</td><td>'+esc(u.email||"—")+'</td><td>'+esc(u.phone||"—")+'</td><td>'+esc(u.role||"—")+'</td><td>'+(u.is_suspended?"Suspendu":"Actif")+'</td><td><button class="btn ghost btn-small" data-user-details="'+u.id+'">Voir</button> ';
  if(u.role==="admin")html+='Protégé';else html+='<button class="btn primary btn-small" data-recovery-code="'+u.id+'">Générer un code</button> <button class="btn ghost btn-small" data-suspend-user="'+u.id+'" data-suspended="'+(u.is_suspended?"true":"false")+'">'+(u.is_suspended?"Réactiver":"Suspendre")+'</button> <button class="btn danger btn-small" data-delete-user="'+u.id+'" data-user-name="'+esc(u.full_name||u.email||u.id)+'">Supprimer</button>';html+='</td></tr>'});
  target.innerHTML=filtered.length?html+'</tbody></table></div>':'<div class="empty">Aucun utilisateur correspondant.</div>';};
  drawUsers("");search.oninput=()=>drawUsers(search.value);
@@ -166,6 +166,7 @@ function showCodeRecovery(){
 }
 
 
+$("#loginBtn").onclick=()=>showAuth("login");$("#registerBtn").onclick=()=>showAuth("register");$("#heroRegister").onclick=()=>showAuth("register");const supportButton=$("#supportFloat");if(supportButton)supportButton.onclick=()=>{const message="Bonjour JDN ADMAX, j’ai besoin d’aide concernant la plateforme.";window.open("https://wa.me/242056249704?text="+encodeURIComponent(message),"_blank","noopener")};
 $("#authSwitch").onclick=()=>showAuth(state.authMode==="login"?"register":"login");$("#backPublic").onclick=showPublic;
 async function logout(){if(state.notificationChannel){await state.client.removeChannel(state.notificationChannel);state.notificationChannel=null}if(state.client)await state.client.auth.signOut();state.user=null;state.profile=null;showPublic()}$("#logoutBtn").onclick=logout;$("#mobileLogout").onclick=logout;
 $("#modalClose").onclick=()=>$("#modal").classList.add("hidden");$("#modal").onclick=e=>{if(e.target.id==="modal")$("#modal").classList.add("hidden")};
