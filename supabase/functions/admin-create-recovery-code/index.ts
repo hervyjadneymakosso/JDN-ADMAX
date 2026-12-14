@@ -38,6 +38,8 @@ Deno.serve(async (req) => {
 
   const { data: target, error: targetError } = await admin.from("profiles").select("id,full_name").eq("id", userId).maybeSingle();
   if (targetError || !target) return reply({ error: "Utilisateur introuvable." }, 404);
+  const { data: targetRole } = await admin.from("profiles").select("role").eq("id", userId).maybeSingle();
+  if (targetRole?.role === "admin") return reply({ error: "La récupération des comptes administrateurs doit passer par une procédure de sécurité distincte." }, 403);
 
   const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
   const random = new Uint8Array(12);
