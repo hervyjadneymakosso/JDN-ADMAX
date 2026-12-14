@@ -1,70 +1,79 @@
-JDNEXIA — PACK COMPLET DU PROJET (SOURCE)
-================================================
+JDNEXIA — PACK DU PROJET
+========================
 
-CONTENU
-- index.html : site public + application à espaces selon le rôle.
-- styles.css : interface responsive et animations.
-- app.js : authentification, espace annonceur, diffuseur et administration.
-- config.js : configuration publique Supabase à compléter.
-- logo-jdn-admax.png : logo fourni par le propriétaire du projet.
-- supabase-schema.sql : tables, rôles, sécurité RLS, opérations financières et fonctions SQL.
-- netlify.toml : configuration d'hébergement Netlify.
-- README-INSTALLATION.txt : ce guide.
+DÉPÔT
+https://github.com/hervyjadneymakosso/JDN-ADMAX
+Site Netlify actuel : https://jdn-admax.netlify.app
 
-INSTALLATION
-1. Créer un projet Supabase.
-2. Ouvrir SQL Editor dans Supabase.
-3. Copier et exécuter tout le contenu de supabase-schema.sql.
-4. Dans Authentication > URL Configuration, renseigner l'URL de ton site Netlify et les URL de redirection autorisées.
-5. Ouvrir Project Settings > API et copier Project URL + clé anon/publishable.
-6. Remplacer les deux valeurs dans config.js. Ne jamais mettre la clé service_role dans le navigateur.
-7. Déposer les fichiers du ZIP à la racine d'un nouveau site Netlify.
-8. Créer ton compte avec l'adresse e-mail propriétaire.
-9. Dans Supabase SQL Editor, exécuter :
-   update public.profiles set role='admin' where id='UUID_DU_COMPTE';
-   Remplacer UUID_DU_COMPTE par l'identifiant réel du compte.
-10. Se déconnecter puis se reconnecter. L'espace Administration sera disponible.
+FICHIERS
+- index.html : accueil, inscription, connexion et espaces utilisateurs.
+- app.js : espaces annonceur, diffuseur et administration.
+- styles.css : interface responsive.
+- config.js : URL Supabase et clé publique publishable.
+- track.html : page intermédiaire de suivi des clics qualifiés.
+- supabase-schema.sql : schéma initial du projet.
+- supabase-migration-jdnexia.sql : migration additive pour le projet Supabase déjà existant.
+- netlify.toml : configuration Netlify.
+- logo-jdn-admax.png : logo existant du projet.
 
-FONCTIONS INCLUSES DANS LE CODE
-- Authentification Supabase e-mail/mot de passe.
-- Création de comptes annonceur et diffuseur.
-- Espaces annonceur, diffuseur et administration selon rôle.
-- Création de campagnes avec budget minimum de 1 000 FCFA.
-- Paiement annonceur soumis puis confirmé manuellement par admin.
-- Attribution manuelle de missions par l'administration.
-- Soumission de preuves et validation/refus par admin.
-- Rémunération par vue : 1 FCFA sans clic, 1,50 FCFA au total si la personne clique, limitée à l'enveloppe de 60 % du budget.
-- Portefeuille et demandes de retrait dès 100 FCFA.
-- Confirmation manuelle d'un retrait après transfert réel.
-- Journal financier.
-
-LIMITES À CONNAÎTRE AVANT MISE EN PRODUCTION
-Ce pack constitue une base applicative complète à configurer et à auditer, mais il ne rend pas automatiquement actifs les services externes :
-- Aucun numéro de réception Airtel Money / MTN Mobile Money n'est intégré.
-- Aucun paiement mobile automatique n'est connecté : l'administration vérifie les transferts réels manuellement.
-- Aucune API Facebook, Instagram, TikTok, WhatsApp ou Telegram n'est connectée. Les autorisations et accès officiels dépendent de chaque plateforme.
-- L'OCR et la détection anti-fraude ne sont pas connectés. Les preuves sont soumises et examinées par l'administration.
-- La distribution intelligente automatique n'est pas activée dans cette version : l'administration attribue les missions depuis son espace.
-- Les vues des statuts WhatsApp personnels ne sont pas certifiables automatiquement par une API publique. Ne pas présenter une capture comme mesure indépendante.
-- Les rapports PDF avancés, remboursements et barème détaillé annonceur restent à finaliser.
-- La configuration, le test de sécurité, les politiques de confidentialité et la validation juridique sont nécessaires avant lancement réel.
-
-SÉCURITÉ
-- La clé service_role Supabase ne doit jamais être intégrée dans les fichiers frontend.
-- Protéger les comptes administrateurs avec un mot de passe fort et MFA si disponible.
-- Vérifier les politiques RLS avant toute mise en ligne.
-- Effectuer des sauvegardes et auditer les opérations financières.
-- Le rôle admin ne peut pas être choisi à l'inscription : il est attribué par le propriétaire via SQL.
-
-RÈGLES FINANCIÈRES ACTUELLEMENT PARAMÉTRÉES
-- Budget minimum campagne : 1 000 FCFA.
-- 60 % du budget : enveloppe diffuseurs.
-- 40 % restants : part brute JDNEXIA avant frais.
-- 1 vue validée sans clic : 1 FCFA. Une vue validée avec clic : 1,50 FCFA au total (soit 1 FCFA + 0,50 FCFA de bonus clic).
-- Aucun plafond individuel fixe ; l'enveloppe campagne reste la limite absolue.
+RÈGLES FINANCIÈRES JDNEXIA
+- Budget minimum d'une campagne : 1 000 FCFA.
+- Répartition cible : 60 % du budget pour les rémunérations des diffuseurs et 40 % de part brute JDNEXIA avant frais.
+- Vue de statut WhatsApp validée sans clic : 1 FCFA.
+- Vue validée associée à un clic qualifié : 1,50 FCFA au total (1 FCFA + bonus de 0,50 FCFA).
+- Un clic n'ajoute donc que 0,50 FCFA à la rémunération de la vue correspondante.
+- Le total versé aux diffuseurs ne peut pas dépasser l'enveloppe de 60 % de la campagne.
 - Retrait minimum : 100 FCFA.
-- Paiements et retraits manuels, après vérification réelle.
+- Paiements annonceurs et retraits diffuseurs : vérification et traitement manuels Airtel Money / MTN Mobile Money.
 
+FONCTIONNALITÉS AJOUTÉES
+- Inscription annonceur/diffuseur avec numéro WhatsApp, ville et centres d'intérêt.
+- Code de parrainage personnel ; bonus unique de 20 FCFA au parrain lorsque le filleul atteint 100 FCFA de gains disponibles.
+- Ciblage initial des campagnes par ville et centres d'intérêt.
+- Attribution automatique initiale des missions par l'administrateur aux profils correspondants.
+- Lien de suivi unique par mission.
+- Page track.html : après 5 secondes sur la page, le visiteur doit continuer vers la destination ; le clic qualifié est enregistré une fois par empreinte, mission et jour.
+- Les empreintes de suivi sont hachées ; l'adresse IP brute n'est pas enregistrée dans la table de clics.
+- Statistiques annonceur : vues de statut validées, clics suivis et nombre de diffuseurs affectés.
+- Notifications internes : attribution de mission, décision sur une preuve, paiement confirmé, campagne approuvée.
+- Espace notifications avec marquage comme lu.
+- Administration : suspension/réactivation de comptes.
+- Validation des preuves par l'administration et crédit du portefeuille avec plafond de campagne.
+- Retraits avec seuil minimum de 100 FCFA et historique financier.
 
-MISE À JOUR JDNEXIA — MIGRATION FINANCIÈRE
-Exécuter le fichier supabase-migration-jdnexia.sql dans Supabase SQL Editor après sauvegarde. Cette migration conserve les données existantes, passe l'enveloppe diffuseurs à 60 %, la part brute JDNEXIA à 40 %, autorise les montants à 0,50 FCFA et ajoute le nombre de clics validés aux preuves.
+MIGRATION SUPABASE — À FAIRE AVANT LA MISE EN LIGNE
+1. Ouvrir le projet Supabase existant.
+2. Faire une sauvegarde de la base avant toute modification.
+3. Ouvrir SQL Editor.
+4. Copier le contenu complet de supabase-migration-jdnexia.sql et l'exécuter une seule fois.
+5. Vérifier que l'exécution se termine sans erreur.
+6. Ne pas réexécuter supabase-schema.sql sur le projet existant : il s'agit du schéma initial et les types/tables sont déjà créés.
+7. Garder la clé publishable dans config.js. Ne jamais placer une clé secret ou service_role dans le navigateur.
+8. Déployer les fichiers du dépôt sur Netlify.
+
+INSCRIPTION
+- Le numéro WhatsApp est collecté au moment de l'inscription.
+- Le code SMS de vérification n'est pas encore connecté : la saisie du numéro ne signifie pas qu'il a été vérifié.
+- Pour ouvrir directement l'espace après inscription, le réglage Supabase Authentication > Providers > Email > Confirm email doit être désactivé. Ce réglage doit être contrôlé dans le tableau de bord Supabase.
+
+LIMITES TECHNIQUES À CONNAÎTRE
+- WhatsApp ne fournit pas à ce site une liste fiable des personnes qui ont vu un statut. Les vues de statut restent des chiffres déclarés par le diffuseur et vérifiés manuellement à partir de la capture fournie.
+- Le lien personnel mesure les clics qualifiés sur le lien JDNEXIA. Il ne permet pas d'identifier les personnes qui ont simplement regardé le statut sans cliquer.
+- La déduplication par empreinte IP + navigateur réduit les répétitions, mais ne constitue pas une preuve parfaite d'identité : VPN, réseaux partagés et changements d'appareil peuvent affecter le résultat.
+- Les notifications internes sont intégrées. Les notifications push hors site, SMS, WhatsApp Business API et Telegram nécessitent des comptes/services externes et leurs clés ; ils ne sont pas activés dans ce pack.
+- Les paiements Airtel Money et MTN MoMo sont soumis à vérification manuelle. Aucun paiement automatique n'est connecté.
+- La distribution automatique est déclenchée par l'administrateur après approbation de la campagne. Le renouvellement intelligent avancé selon les performances reste une évolution ultérieure.
+- Aucune API officielle de publication Facebook, Instagram, TikTok ou WhatsApp n'est connectée. Le diffuseur publie lui-même les contenus autorisés.
+- L'OCR des captures n'est pas intégré ; la vérification des preuves reste humaine.
+- Les statistiques d'une plateforme externe ne doivent jamais être présentées comme des mesures certifiées si elles ne sont pas réellement fournies par une API officielle.
+
+SÉCURITÉ ET EXPLOITATION
+- Ne jamais partager la clé service_role.
+- Protéger le compte administrateur avec un mot de passe fort et l'authentification multifacteur si disponible.
+- Vérifier régulièrement les paiements reçus avant de créditer les campagnes.
+- Ne confirmer un retrait qu'après avoir réellement effectué le transfert.
+- Conserver des sauvegardes et examiner les alertes de fraude.
+- Les 40 % de JDNEXIA sont une part brute avant frais d'hébergement, frais de paiement, taxes, remboursements, parrainage et coûts de fonctionnement ; ce n'est pas un bénéfice net garanti.
+
+INSPIRATIONS FONCTIONNELLES
+Le projet reprend des principes généraux observés sur les plateformes publicitaires et de diffusion : ciblage, missions, liens individualisés, statistiques, portefeuille, validation, parrainage, modération et suivi des opérations. Il ne reprend ni le code, ni la marque, ni les éléments propriétaires d'une autre plateforme.
