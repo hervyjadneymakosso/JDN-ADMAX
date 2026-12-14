@@ -1,4 +1,4 @@
-JDN ADMAX — PACK COMPLET DU PROJET (SOURCE)
+JDNEXIA — PACK COMPLET DU PROJET (SOURCE)
 ================================================
 
 CONTENU
@@ -33,7 +33,7 @@ FONCTIONS INCLUSES DANS LE CODE
 - Paiement annonceur soumis puis confirmé manuellement par admin.
 - Attribution manuelle de missions par l'administration.
 - Soumission de preuves et validation/refus par admin.
-- Commission à 1 FCFA par vue approuvée, limitée à l'enveloppe de 50 % du budget.
+- Rémunération par vue : 1 FCFA sans clic, 1,50 FCFA au total si la personne clique, limitée à l'enveloppe de 60 % du budget.
 - Portefeuille et demandes de retrait dès 100 FCFA.
 - Confirmation manuelle d'un retrait après transfert réel.
 - Journal financier.
@@ -58,9 +58,13 @@ SÉCURITÉ
 
 RÈGLES FINANCIÈRES ACTUELLEMENT PARAMÉTRÉES
 - Budget minimum campagne : 1 000 FCFA.
-- 50 % du budget : enveloppe diffuseurs.
-- 50 % restants : part JDN et frais, pas nécessairement bénéfice net.
-- 1 vue admissible validée : 1 FCFA.
+- 60 % du budget : enveloppe diffuseurs.
+- 40 % restants : part brute JDNEXIA avant frais.
+- 1 vue validée sans clic : 1 FCFA. Une vue validée avec clic : 1,50 FCFA au total (soit 1 FCFA + 0,50 FCFA de bonus clic).
 - Aucun plafond individuel fixe ; l'enveloppe campagne reste la limite absolue.
 - Retrait minimum : 100 FCFA.
 - Paiements et retraits manuels, après vérification réelle.
+
+
+MISE À JOUR JDNEXIA — MIGRATION FINANCIÈRE
+Exécuter le fichier supabase-migration-jdnexia.sql dans Supabase SQL Editor après sauvegarde. Cette migration conserve les données existantes, passe l'enveloppe diffuseurs à 60 %, la part brute JDNEXIA à 40 %, autorise les montants à 0,50 FCFA et ajoute le nombre de clics validés aux preuves.
