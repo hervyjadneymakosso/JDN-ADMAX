@@ -1,5 +1,8 @@
 -- JDNEXIA — migration additive et non destructive
 -- Sauvegarder Supabase avant exécution. Les comptes et campagnes existants sont conservés.
+-- Tout le script est atomique : en cas d'erreur, PostgreSQL annule les changements.
+begin;
+
 create extension if not exists pgcrypto;
 
 -- 1) Modèle financier : 60 % diffuseurs / 40 % JDNEXIA.
@@ -278,9 +281,9 @@ begin
  return new;
 end;
 $$;
-drop trigger if exists wallet_referral_threshold on public.wallets;
-create trigger wallet_referral_threshold after insert or update of available_balance on public.wallets
-for each row execute function public.reward_referrer_on_threshold();
+-- Le déclencheur wallet_referral_threshold existe déjà dans cette base.
+-- On conserve le déclencheur en place; CREATE OR REPLACE FUNCTION ci-dessus
+-- met à jour son comportement sans le supprimer ni le recréer.
 
 -- 10) Crédit des preuves : 1 FCFA par vue validée + 0,50 FCFA par clic unique qualifié.
 -- Le clic doit provenir du lien de suivi et être validé par la base, pas seulement déclaré.
@@ -494,3 +497,5 @@ begin
  end if;
 end;
 $$;
+
+commit;
