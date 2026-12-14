@@ -483,3 +483,19 @@ $$;
 drop trigger if exists proof_submission_close_mission on public.proofs;
 create trigger proof_submission_close_mission after insert on public.proofs
 for each row execute function public.close_mission_after_proof();
+
+
+-- 19) Publication Realtime des clics, preuves et portefeuilles pour les tableaux de bord.
+do $$
+declare t text;
+begin
+ if exists(select 1 from pg_publication where pubname='supabase_realtime') then
+   foreach t in array array['tracking_clicks','proofs','wallets'] loop
+     if not exists(select 1 from pg_publication_tables
+                   where pubname='supabase_realtime' and schemaname='public' and tablename=t) then
+       execute format('alter publication supabase_realtime add table public.%I',t);
+     end if;
+   end loop;
+ end if;
+end;
+$$;
