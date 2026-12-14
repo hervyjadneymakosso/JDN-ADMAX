@@ -467,3 +467,19 @@ begin
  end if;
 end;
 $$;
+
+
+-- 18) Une mission ne peut recevoir qu'une soumission de preuve à la fois.
+create or replace function public.close_mission_after_proof() returns trigger
+language plpgsql security definer set search_path=public
+as $$
+begin
+ update public.missions set status='submitted'
+ where id=new.mission_id and publisher_id=new.publisher_id
+   and status in ('assigned','in_progress');
+ return new;
+end;
+$$;
+drop trigger if exists proof_submission_close_mission on public.proofs;
+create trigger proof_submission_close_mission after insert on public.proofs
+for each row execute function public.close_mission_after_proof();
