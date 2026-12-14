@@ -164,6 +164,7 @@ declare
 begin
  select * into mi from public.missions where tracking_token=p_token;
  if not found then raise exception 'Lien de campagne inconnu'; end if;
+ if mi.status not in ('assigned','in_progress') then raise exception 'Cette mission est terminée ou suspendue'; end if;
  select * into ca from public.campaigns where id=mi.campaign_id;
  if ca.status <> 'active' then raise exception 'Cette campagne n’est plus active'; end if;
  headers := coalesce(nullif(current_setting('request.headers',true),''),'{}')::jsonb;
