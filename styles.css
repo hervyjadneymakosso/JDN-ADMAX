@@ -102,3 +102,78 @@ th{font-size:11px}td{font-size:13px}th,td{padding:13px 11px}.pill{font-size:11px
 .creative-preview a{font-size:13px;color:#0866ff;font-weight:600}
 @media(max-width:850px){.sidebar{background:#fff}.side-user{padding-bottom:10px}.nav-item{font-size:13px}.workspace{padding:22px 4%}}
 @media(max-width:520px){body{font-size:15px}.header{height:62px}.brand{font-size:16px}.header-right .btn{font-size:12px;padding:8px 10px}.hero h1{font-size:43px}.workspace-head h1{font-size:24px}.stat strong{font-size:23px}.card p,.card li,.panel p,.notice p{font-size:15px}}
+
+
+/* JDNEXIA — refonte visuelle premium, responsive */
+:root{--blue:#0866ff;--blue2:#1877f2;--orange:#f59e0b;--ink:#1c1e21;--muted:#65676b;--line:#e4e6eb;--pale:#f0f2f5;--shadow:0 12px 34px rgba(20,35,65,.08)}
+html{scroll-behavior:smooth}
+body{font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-size:15px;line-height:1.55;background:#f0f2f5;color:#1c1e21}
+p,li,.hint,.disclaimer,.notice p,.hero p,.card p,.card li,.rule-grid p,.track-card p{font-size:15px!important;line-height:1.65!important;color:#65676b}
+h1,h2,h3,.workspace-head h1,.panel h3,.card h3{font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;letter-spacing:-.55px}
+.header{height:72px;padding-inline:max(4%,calc((100% - 1280px)/2));box-shadow:0 1px 4px #1c1e210c}
+.brand{font-size:20px;letter-spacing:-.5px}
+.brand img{width:44px;height:44px}
+.btn{border-radius:9px;font-size:14px;padding:12px 18px;transition:transform .22s ease,box-shadow .22s ease,background .22s ease}
+.btn:hover{transform:translateY(-2px);box-shadow:0 8px 22px #1c1e2118}
+.primary{background:#0866ff;box-shadow:0 4px 12px #0866ff25}
+.primary:hover{background:#0756d8}
+.ghost{background:#fff;border:1px solid #ccd0d5;color:#1c1e21}
+.wrap{width:min(1200px,91%)}
+.hero{min-height:610px;padding-block:70px;gap:55px}
+.hero>div:first-child{animation:heroTextIn .8s cubic-bezier(.2,.8,.2,1) both}
+.hero h1{font-size:clamp(48px,6.3vw,76px);line-height:1.04;letter-spacing:-2.8px;margin:20px 0}
+.hero h1 em{color:#0866ff}
+.hero p{max-width:590px;font-size:17px!important;line-height:1.7!important;color:#4e5968}
+.hero-logo{animation:heroVisualIn 1s .12s cubic-bezier(.2,.8,.2,1) both}
+.hero-logo img{width:300px;height:300px;border-radius:30px;animation:logoDrift 6s ease-in-out infinite;box-shadow:0 24px 70px #14234118}
+.halo{width:410px;height:315px;border-color:#c6d8f7;box-shadow:0 0 0 45px #0866ff08,0 0 0 90px #0866ff05}
+.float-note{border:1px solid #e4e6eb;border-radius:13px;font-size:13px;padding:14px 18px;animation:noteFloat 5s ease-in-out infinite}
+.note-two{animation-delay:1s}
+.section{padding:78px 0}
+.section-title h2,.public-terms h2{font-size:clamp(29px,4vw,40px);letter-spacing:-1.2px}
+.cards{gap:20px}
+.card{padding:30px;border-radius:18px;border:1px solid #e4e6eb;box-shadow:0 2px 8px #1c1e2108;transition:transform .25s ease,box-shadow .25s ease;animation:cardEnter .65s both}
+.card:nth-child(2){animation-delay:.1s}.card:nth-child(3){animation-delay:.2s}
+.card:hover{transform:translateY(-5px);box-shadow:0 15px 35px #1c1e2112}
+.card h3{font-size:22px}
+.ico{width:48px;height:48px;border-radius:15px}
+.public-terms{padding-block:45px 85px}
+.rule-grid{grid-template-columns:repeat(3,1fr);gap:16px}
+.rule-grid>div{border-radius:16px;padding:22px;box-shadow:0 2px 8px #1c1e2108}
+.rule-grid b{font-size:15px;line-height:1.45}
+.auth-card{border-radius:18px;padding:34px}
+input,select,textarea{font-size:15px;padding:13px;border-radius:10px}
+label{font-size:13px}
+.app-layout{grid-template-columns:260px minmax(0,1fr)}
+.sidebar{background:#fff;color:#1c1e21;border-right:1px solid #e4e6eb;padding:24px 16px}
+.side-user{border-bottom-color:#e4e6eb}
+.side-user b{font-size:14px;color:#1c1e21}
+.side-user small{font-size:12px;color:#65676b}
+.avatar{border-radius:50%;background:#e7f3ff;color:#0866ff}
+.nav-item{color:#4b4f56;font-size:14px;border-radius:10px;padding:13px}
+.nav-item.active,.nav-item:hover{background:#e7f3ff;color:#0866ff}
+.side-foot{color:#1c1e21;font-size:13px}.side-foot small{color:#65676b;font-size:12px}
+.workspace{padding:38px clamp(18px,4vw,55px);max-width:1600px;width:100%;margin:auto}
+.workspace-head h1{font-size:32px;font-weight:750}
+.dashboard-grid{gap:16px}
+.stat{border-radius:15px;padding:21px;box-shadow:0 2px 8px #1c1e2108}
+.stat small{font-size:13px;line-height:1.5}
+.stat strong{font-size:27px;letter-spacing:-.7px}
+.panel{border-radius:16px;padding:24px;box-shadow:0 2px 8px #1c1e2108}
+.panel h3{font-size:18px}
+th{font-size:11px}td{font-size:14px;padding:14px 11px}
+.pill{font-size:11px;padding:6px 10px}
+.empty{font-size:14px;padding:34px}
+.intro-splash{gap:16px;animation:introFade .42s ease 1.05s forwards}
+.intro-mark{width:104px;height:104px;border-radius:26px;animation:introPop .8s cubic-bezier(.16,1,.3,1) both}
+.intro-mark img{width:78px;height:78px}
+.intro-name{font:750 27px system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:1.4px}
+.intro-line{width:140px;height:3px}
+@keyframes heroTextIn{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+@keyframes heroVisualIn{from{opacity:0;transform:translateY(24px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes logoDrift{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+@keyframes noteFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@keyframes cardEnter{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:850px){.hero{min-height:auto;padding-block:55px 40px;gap:15px}.hero h1{font-size:54px}.hero p{font-size:16px!important}.hero-logo{height:300px}.hero-logo img{width:235px;height:235px}.halo{width:310px;height:240px}.rule-grid{grid-template-columns:1fr}.app-layout{grid-template-columns:1fr}.sidebar{border-right:0;border-bottom:1px solid #e4e6eb}.workspace{padding:25px 4%}.side-foot{display:none}.side-user{padding:5px 7px 13px}.sidebar nav{padding-top:12px}.workspace-head h1{font-size:28px}}
+@media(max-width:520px){body{font-size:15px}.header{height:64px}.brand{font-size:17px}.header-right .btn{font-size:12px;padding:9px 11px}.hero{padding-top:42px}.hero h1{font-size:46px;letter-spacing:-1.7px}.hero p{font-size:15px!important}.hero-logo{height:260px}.hero-logo img{width:205px;height:205px}.halo{width:270px;height:205px}.float-note{font-size:11px;padding:10px 12px}.note-one{right:0;top:28px}.note-two{left:0;bottom:25px}.section{padding:52px 0}.card{padding:23px}.workspace-head h1{font-size:25px}.dashboard-grid{gap:10px}.stat{padding:15px}.stat strong{font-size:22px}.panel{padding:17px}.footer{font-size:12px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
