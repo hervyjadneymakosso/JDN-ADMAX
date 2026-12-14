@@ -260,3 +260,23 @@ th{font-size:11px}td{font-size:14px;padding:14px 11px}
  .intro-splash{animation:introExit .01ms linear .01ms forwards!important}
  .intro-splash:before,.intro-splash:after,.intro-mark,.intro-mark:before,.intro-mark:after,.intro-mark img,.intro-name,.intro-name:after,.intro-line,.intro-line span{animation-duration:.01ms!important;animation-delay:0ms!important}
 }
+
+
+/* JDN ADMAX — formulaire de campagne et rapports structurés */
+.schedule-box{padding:18px;border:1px solid #dbe5f5;border-radius:14px;background:linear-gradient(135deg,#f7faff,#fff)}
+.schedule-box>b{display:block;font-size:16px;color:#1c1e21;margin-bottom:4px}
+.schedule-box>.hint{margin:4px 0 12px}
+.schedule-fields{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.campaign-report-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.campaign-report{min-width:0;padding:20px;border:1px solid #e4e6eb;border-radius:15px;background:#fff;box-shadow:0 2px 8px #1c1e2108}
+.campaign-report-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.campaign-report-head h4{font-size:17px;margin:0 0 9px;overflow-wrap:anywhere}
+.campaign-report-head>b{white-space:nowrap;font-size:14px}
+.campaign-report-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:18px 0}
+.campaign-report-stats>div{padding:12px 10px;border-radius:10px;background:#f0f2f5;min-width:0}
+.campaign-report-stats small{display:block;font-size:11px;color:#65676b;line-height:1.35}
+.campaign-report-stats strong{display:block;font-size:21px;color:#1c1e21;margin-top:5px;overflow-wrap:anywhere}
+.campaign-report-dates{display:grid;gap:7px;border-top:1px solid #e4e6eb;padding-top:13px}
+.campaign-report-dates span{font-size:12px;color:#65676b;line-height:1.5}
+.campaign-report-dates b{color:#1c1e21;font-weight:650}
+@media(max-width:700px){.campaign-report-grid{grid-template-columns:1fr}.schedule-fields{grid-template-columns:1fr}.campaign-report{padding:16px}.campaign-report-stats strong{font-size:19px}}
