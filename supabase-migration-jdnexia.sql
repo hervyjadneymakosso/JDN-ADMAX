@@ -23,6 +23,8 @@ alter table public.campaigns alter column budget_reserved type numeric(14,2) usi
 alter table public.campaigns add constraint campaigns_publisher_spent_envelope_check
   check (publisher_spent >= 0 and publisher_spent <= publisher_envelope);
 
+-- Retirer temporairement le trigger dépendant avant le changement de type.
+drop trigger if exists wallet_referral_threshold on public.wallets;
 alter table public.wallets alter column available_balance type numeric(14,2) using available_balance::numeric;
 alter table public.wallets alter column pending_balance type numeric(14,2) using pending_balance::numeric;
 alter table public.ledger_entries alter column amount type numeric(14,2) using amount::numeric;
