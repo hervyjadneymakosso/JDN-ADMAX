@@ -7,7 +7,7 @@ create extension if not exists pgcrypto;
 -- budget reste bigint; publisher_envelope est déjà une colonne générée à 60 %.
 -- Les soldes et montants wallet/ledger/withdrawals sont déjà numeric.
 -- On conserve donc les colonnes et types existants : aucun ALTER TYPE ni DROP COLUMN.
-do $
+DO $
 begin
   if not exists (
     select 1 from pg_constraint
