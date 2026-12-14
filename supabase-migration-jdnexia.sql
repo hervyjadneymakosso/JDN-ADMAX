@@ -64,6 +64,13 @@ create table if not exists public.tracking_clicks (
  created_at timestamptz not null default now(),
  unique(mission_id, visitor_hash, clicked_on)
 );
+alter table public.tracking_clicks add column if not exists campaign_id uuid references public.campaigns(id);
+update public.tracking_clicks t set campaign_id=m.campaign_id from public.missions m
+where t.mission_id=m.id and t.campaign_id is null;
+alter table public.tracking_clicks alter column campaign_id set not null;
+alter table public.tracking_clicks drop constraint if exists tracking_clicks_mission_id_visitor_hash_clicked_on_key;
+create unique index if not exists tracking_clicks_campaign_visitor_day_uidx
+ on public.tracking_clicks(campaign_id,visitor_hash,clicked_on);
 create index if not exists tracking_clicks_mission_idx on public.tracking_clicks(mission_id,clicked_at desc);
 
 -- 3) Notifications internes et parrainage.
@@ -162,9 +169,9 @@ begin
  ip := split_part(coalesce(headers->>'cf-connecting-ip',headers->>'x-real-ip',headers->>'x-forwarded-for','unknown'),',',1);
  ua := coalesce(headers->>'user-agent','unknown');
  fingerprint := encode(digest(ip||'|'||ua||'|'||p_token::text,'sha256'),'hex');
- insert into public.tracking_clicks(mission_id,visitor_hash)
- values(mi.id,fingerprint)
- on conflict(mission_id,visitor_hash,clicked_on) do nothing
+ insert into public.tracking_clicks(mission_id,campaign_id,visitor_hash)
+ values(mi.id,ca.id,fingerprint)
+ on conflict(campaign_id,visitor_hash,clicked_on) do nothing
  returning id into inserted_id;
  return jsonb_build_object(
    'accepted', inserted_id is not null,
@@ -336,7 +343,7 @@ declare wid uuid;
 begin
  if auth.uid() is null then raise exception 'Connexion requise'; end if;
  if p_amount<100 then raise exception 'Le retrait minimum est de 100 FCFA'; end if;
- if p_amount<>round(p_amount,2) then raise exception 'Montant invalide'; end if;
+ if p_amount<>trunc(p_amount) then raise exception 'Le retrait doit être un montant entier en FCFA'; end if;
  if p_method not in ('Airtel Money','MTN Mobile Money') then raise exception 'Moyen de retrait invalide'; end if;
  update public.wallets set available_balance=available_balance-p_amount,updated_at=now()
  where user_id=auth.uid() and available_balance>=p_amount;
