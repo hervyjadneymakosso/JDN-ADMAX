@@ -3,32 +3,25 @@
 create extension if not exists pgcrypto;
 
 -- 1) Modèle financier : 60 % diffuseurs / 40 % JDNEXIA.
-do $$
-declare c record;
+-- État vérifié sur la base actuelle :
+-- budget reste bigint; publisher_envelope est déjà une colonne générée à 60 %.
+-- Les soldes et montants wallet/ledger/withdrawals sont déjà numeric.
+-- On conserve donc les colonnes et types existants : aucun ALTER TYPE ni DROP COLUMN.
+do $
 begin
-  for c in
-    select conname from pg_constraint
-    where conrelid='public.campaigns'::regclass
-      and pg_get_constraintdef(oid) ilike '%publisher_spent%'
-  loop
-    execute format('alter table public.campaigns drop constraint %I', c.conname);
-  end loop;
-end $$;
+  if not exists (
+    select 1 from pg_constraint
+    where conrelid = 'public.campaigns'::regclass
+      and conname = 'campaigns_publisher_spent_envelope_check'
+  ) then
+    alter table public.campaigns
+      add constraint campaigns_publisher_spent_envelope_check
+      check (publisher_spent >= 0 and publisher_spent <= publisher_envelope);
+  end if;
+end $;
 
-alter table public.campaigns drop column if exists publisher_envelope;
-alter table public.campaigns add column publisher_envelope numeric(14,2)
-  generated always as (floor(budget::numeric * 0.60 * 100) / 100) stored;
-alter table public.campaigns alter column publisher_spent type numeric(14,2) using publisher_spent::numeric;
-alter table public.campaigns alter column budget_reserved type numeric(14,2) using budget_reserved::numeric;
-alter table public.campaigns add constraint campaigns_publisher_spent_envelope_check
-  check (publisher_spent >= 0 and publisher_spent <= publisher_envelope);
-
--- Retirer temporairement le trigger dépendant avant le changement de type.
-drop trigger if exists wallet_referral_threshold on public.wallets;
-alter table public.wallets alter column available_balance type numeric(14,2) using available_balance::numeric;
-alter table public.wallets alter column pending_balance type numeric(14,2) using pending_balance::numeric;
-alter table public.ledger_entries alter column amount type numeric(14,2) using amount::numeric;
-alter table public.withdrawals alter column amount type numeric(14,2) using amount::numeric;
+-- Ne pas supprimer/recréer ici wallet_referral_threshold :
+-- le déclencheur existe déjà et ses colonnes sont déjà au type numeric.
 
 alter table public.proofs add column if not exists clicks_claimed bigint not null default 0;
 alter table public.proofs add column if not exists clicks_approved bigint not null default 0;
