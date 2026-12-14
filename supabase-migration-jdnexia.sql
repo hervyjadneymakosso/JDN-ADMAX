@@ -428,3 +428,29 @@ $$;
 drop trigger if exists withdrawal_paid_notification on public.withdrawals;
 create trigger withdrawal_paid_notification after update on public.withdrawals
 for each row execute function public.notify_withdrawal_paid();
+
+
+-- 16) Stockage privé des captures de preuve (images uniquement, 5 Mo maximum).
+insert into storage.buckets(id,name,public,file_size_limit,allowed_mime_types)
+values('jdnexia-proofs','jdnexia-proofs',false,5242880,array['image/jpeg','image/png','image/webp'])
+on conflict(id) do update set public=false,file_size_limit=5242880,
+ allowed_mime_types=array['image/jpeg','image/png','image/webp'];
+
+drop policy if exists "JDNEXIA proof upload owner" on storage.objects;
+create policy "JDNEXIA proof upload owner" on storage.objects for insert to authenticated
+ with check(bucket_id='jdnexia-proofs' and (storage.foldername(name))[1]=auth.uid()::text);
+
+drop policy if exists "JDNEXIA proof read authorized" on storage.objects;
+create policy "JDNEXIA proof read authorized" on storage.objects for select to authenticated
+ using(bucket_id='jdnexia-proofs' and (
+   (storage.foldername(name))[1]=auth.uid()::text
+   or public.is_admin()
+   or exists(select 1 from public.proofs pr
+     join public.missions mi on mi.id=pr.mission_id
+     join public.campaigns ca on ca.id=mi.campaign_id
+     where pr.proof_url=name and ca.advertiser_id=auth.uid())
+ ));
+
+drop policy if exists "JDNEXIA proof delete owner" on storage.objects;
+create policy "JDNEXIA proof delete owner" on storage.objects for delete to authenticated
+ using(bucket_id='jdnexia-proofs' and ((storage.foldername(name))[1]=auth.uid()::text or public.is_admin()));
