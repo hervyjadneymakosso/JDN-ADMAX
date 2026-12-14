@@ -188,3 +188,75 @@ th{font-size:11px}td{font-size:14px;padding:14px 11px}
 .ad-preview-media{display:block;width:100%;max-width:560px;max-height:360px;object-fit:contain;background:#f0f2f5;border:1px solid #e4e6eb;border-radius:14px;margin-top:14px}
 .creative-preview{border:1px solid #e4e6eb;border-radius:14px;padding:18px;background:#f7f8fa}
 .creative-preview p{font-size:15px;line-height:1.65;color:#4b4f56}
+
+
+/* Ouverture cinématique JDN ADMAX — uniquement au chargement initial */
+.intro-splash{
+  isolation:isolate;gap:19px;
+  background:
+    radial-gradient(ellipse at 50% 46%,rgba(27,93,177,.55),transparent 34%),
+    radial-gradient(circle at 15% 20%,rgba(20,111,255,.18),transparent 28%),
+    radial-gradient(circle at 85% 78%,rgba(255,139,35,.13),transparent 25%),
+    linear-gradient(135deg,#030d20 0%,#071b3b 48%,#06142b 100%);
+  animation:introExit .85s cubic-bezier(.7,0,.2,1) 3.75s forwards!important;
+}
+.intro-splash:before{
+  width:min(76vw,430px);height:min(76vw,430px);
+  border:1px solid rgba(117,177,255,.28);
+  box-shadow:0 0 55px rgba(38,126,255,.13),inset 0 0 55px rgba(38,126,255,.08);
+  animation:introRingA 3.8s cubic-bezier(.2,.7,.2,1) both;
+}
+.intro-splash:after{
+  width:min(94vw,540px);height:min(94vw,540px);
+  border:1px dashed rgba(255,255,255,.17);
+  opacity:1;
+  animation:introRingB 4.1s linear both;
+}
+.intro-mark{
+  width:122px;height:122px;border-radius:32px;
+  background:linear-gradient(145deg,#fff 0%,#edf4ff 100%);
+  box-shadow:0 22px 70px rgba(0,0,0,.42),0 0 0 1px rgba(255,255,255,.55),0 0 65px rgba(54,142,255,.38);
+  animation:introLogoCinematic 1.15s cubic-bezier(.16,1,.3,1) both!important;
+}
+.intro-mark:before,.intro-mark:after{
+  content:"";position:absolute;inset:-12px;border-radius:38px;
+  border:1px solid rgba(120,183,255,.48);pointer-events:none;
+  animation:introHalo 2.3s ease-out .45s infinite;
+}
+.intro-mark:after{inset:-23px;border-color:rgba(255,157,61,.32);animation-delay:.9s}
+.intro-mark img{width:88px;height:88px;object-fit:contain;animation:introImageSettle 1s .25s both}
+.intro-name{
+  font:850 27px system-ui,-apple-system,"Segoe UI",sans-serif!important;
+  letter-spacing:4px!important;color:#fff;
+  text-shadow:0 5px 25px rgba(0,0,0,.35);
+  animation:introTitleReveal .8s cubic-bezier(.2,.8,.2,1) .72s both!important;
+}
+.intro-name:after{
+  content:"PUBLICITÉ • DIFFUSION • PERFORMANCE";
+  display:block;margin-top:9px;text-align:center;
+  font:600 8px system-ui,sans-serif;letter-spacing:2.2px;color:#a9c7ef;
+  animation:introSubline .65s ease 1.15s both;
+}
+.intro-line{
+  width:178px;height:4px;margin-top:5px;
+  background:rgba(255,255,255,.16);
+  box-shadow:0 0 20px rgba(72,151,255,.2);
+  animation:introAppear .35s ease 1.05s both!important;
+}
+.intro-line span{
+  width:42%;background:linear-gradient(90deg,#ff9226,#fff,#55a7ff);
+  box-shadow:0 0 14px rgba(93,170,255,.7);
+  animation:introProgress 2.15s cubic-bezier(.4,0,.2,1) 1.15s both!important;
+}
+@keyframes introRingA{0%{opacity:0;transform:scale(.35) rotate(-35deg)}35%{opacity:.85}100%{opacity:.25;transform:scale(1.16) rotate(35deg)}}
+@keyframes introRingB{0%{opacity:0;transform:scale(.65) rotate(0)}20%{opacity:.6}100%{opacity:.12;transform:scale(1.1) rotate(145deg)}}
+@keyframes introLogoCinematic{0%{opacity:0;transform:translateY(42px) scale(.58) rotate(-18deg);filter:blur(9px)}65%{opacity:1;transform:translateY(-7px) scale(1.07) rotate(3deg);filter:blur(0)}82%{transform:translateY(2px) scale(.985) rotate(-1deg)}100%{opacity:1;transform:translateY(0) scale(1) rotate(0);filter:blur(0)}}
+@keyframes introImageSettle{0%{opacity:0;transform:scale(.72)}100%{opacity:1;transform:scale(1)}}
+@keyframes introHalo{0%{opacity:0;transform:scale(.88)}35%{opacity:.8}100%{opacity:0;transform:scale(1.22)}}
+@keyframes introTitleReveal{0%{opacity:0;transform:translateY(18px);letter-spacing:13px}100%{opacity:1;transform:translateY(0);letter-spacing:4px}}
+@keyframes introSubline{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+@keyframes introExit{0%{opacity:1;visibility:visible;transform:scale(1);filter:blur(0)}100%{opacity:0;visibility:hidden;pointer-events:none;transform:scale(1.035);filter:blur(8px)}}
+@media(prefers-reduced-motion:reduce){
+ .intro-splash{animation:introExit .01ms linear .01ms forwards!important}
+ .intro-splash:before,.intro-splash:after,.intro-mark,.intro-mark:before,.intro-mark:after,.intro-mark img,.intro-name,.intro-name:after,.intro-line,.intro-line span{animation-duration:.01ms!important;animation-delay:0ms!important}
+}
