@@ -200,7 +200,7 @@ begin
    for pub in
      select p.id from public.profiles p
      where p.role='publisher'
-       and (ca.target_city is null or lower(coalesce(p.city,''))=lower(ca.target_city))
+       and (ca.target_city is null or lower(coalesce(p.city,'')) like '%'||lower(ca.target_city)||'%')
        and (cardinality(ca.target_interests)=0 or p.interests && ca.target_interests)
        and not exists(select 1 from public.missions m
                       where m.campaign_id=ca.id and m.publisher_id=p.id and m.platform=chosen_platform)
