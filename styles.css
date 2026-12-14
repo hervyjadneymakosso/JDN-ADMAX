@@ -44,3 +44,61 @@ body{font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,He
 .intro-splash{background:#f0f2f5;animation:introFade .45s ease 1.25s forwards}.intro-name{font:750 26px system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;letter-spacing:.2px}.intro-line span{background:linear-gradient(90deg,#0866ff,#42b72a)}
 @keyframes introPop{0%{opacity:0;transform:translateY(12px) scale(.9)}70%{transform:translateY(-3px) scale(1.02)}100%{opacity:1;transform:translateY(0) scale(1)}}
 @media(max-width:520px){body{font-size:14px}.workspace{padding:20px 4%}.panel{padding:16px}.stat{padding:14px}}
+
+
+/* JDNEXIA — interface modernisée, lisible et cohérente */
+:root{--blue:#0866ff;--blue2:#1877f2;--ink:#1c1e21;--muted:#65676b;--line:#e4e6eb;--pale:#f0f2f5;--shadow:0 8px 26px rgba(0,0,0,.07)}
+html{scroll-behavior:smooth}
+body,button,input,select,textarea{font-family:Helvetica Neue,Helvetica,Arial,system-ui,sans-serif}
+body{font-size:15px;line-height:1.5;background:#f0f2f5;color:#1c1e21}
+p,li,td,th,label,.hint,.notice,.card,.panel,.stat,.rule-grid,.disclaimer,.track-card,.auth-card{font-family:Helvetica Neue,Helvetica,Arial,sans-serif}
+p,.hero p,.card p,.card li,.rule-grid p,.disclaimer,.panel p,.notice p,.track-card p,.auth-card>p{font-size:15px;line-height:1.5;color:#65676b}
+small,.hint,.channels,.eyebrow{line-height:1.45}
+.header{height:68px;padding-inline:clamp(16px,4vw,54px);box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.brand{font-family:Helvetica Neue,Helvetica,Arial,sans-serif;font-size:19px;letter-spacing:-.35px}
+.brand img{width:40px;height:40px}
+.btn{font-size:14px;font-weight:650;border-radius:9px;padding:10px 16px;transition:background .18s ease,box-shadow .18s ease,transform .18s ease}
+.btn:hover{transform:translateY(-1px);box-shadow:0 5px 14px rgba(0,0,0,.10)}
+.primary{background:#0866ff;box-shadow:none}.primary:hover{background:#075ce5}
+.big{font-size:15px;padding:13px 19px}
+.wrap{width:min(1160px,92%)}
+.hero{min-height:510px;padding-block:42px}
+.hero h1{font-family:Helvetica Neue,Helvetica,Arial,sans-serif;font-size:clamp(42px,5.5vw,66px);font-weight:750;line-height:1.06;letter-spacing:-2.2px}
+.hero p{max-width:570px}
+.hero-logo img{border-radius:24px;animation:logoDrift 6s ease-in-out infinite}
+@keyframes logoDrift{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-8px) scale(1.012)}}
+.halo{animation:haloPulse 7s ease-in-out infinite}
+@keyframes haloPulse{0%,100%{opacity:.65;transform:rotate(-20deg) scale(1)}50%{opacity:1;transform:rotate(-14deg) scale(1.035)}}
+.card,.panel,.stat,.auth-card,.modal-box,.track-card,.rule-grid>div{border:1px solid #e4e6eb;border-radius:12px;box-shadow:0 1px 2px rgba(0,0,0,.035);transition:box-shadow .2s ease,transform .2s ease}
+.card:hover,.stat:hover{box-shadow:0 8px 22px rgba(0,0,0,.07);transform:translateY(-2px)}
+.card{padding:22px}
+.card h3,.panel h3,.auth-card h2,.section-title h2,.public-terms h2{font-family:Helvetica Neue,Helvetica,Arial,sans-serif;letter-spacing:-.45px}
+.card h3{font-size:20px}
+.section-title h2,.public-terms h2{font-size:30px}
+.dashboard-grid{gap:14px}.stat{padding:18px}
+.stat small{font-size:12px;color:#65676b}
+.stat strong{font-family:Helvetica Neue,Helvetica,Arial,sans-serif;font-size:26px;letter-spacing:-.7px}
+.panel{padding:20px}.panel h3{font-size:17px}
+.workspace{padding:30px clamp(16px,3.5vw,48px)}
+.workspace-head h1{font-family:Helvetica Neue,Helvetica,Arial,sans-serif;font-size:28px;letter-spacing:-.7px}
+.sidebar{background:#fff;color:#1c1e21;border-right:1px solid #e4e6eb}
+.side-user{border-bottom-color:#e4e6eb}
+.side-user b{font-size:14px;color:#1c1e21}.side-user small{font-size:12px;color:#65676b}
+.nav-item{font-size:14px;color:#65676b;border-radius:8px}
+.nav-item.active,.nav-item:hover{background:#eaf2ff;color:#0866ff}
+.side-foot{color:#1c1e21}.side-foot small{color:#65676b}
+.avatar{border-radius:50%;background:#e7f3ff;color:#0866ff}
+input,select,textarea{font-size:14px;border-radius:8px;padding:12px 13px;border-color:#ccd0d5}
+label{font-size:13px;color:#4b4f56}
+th{font-size:11px}td{font-size:13px}th,td{padding:13px 11px}.pill{font-size:11px}
+.modal-box{border-radius:14px;padding:26px}.toast{font-size:14px;border-radius:9px}
+.intro-splash{animation:introFade .35s ease 1.05s forwards}
+.intro-mark{border-radius:24px;animation:introPop .75s cubic-bezier(.2,.8,.2,1) both}
+.intro-name{font-family:Helvetica Neue,Helvetica,Arial,sans-serif;font-size:26px;font-weight:750;letter-spacing:.4px}
+.intro-line span{animation:introProgress .9s ease both}
+.creative-preview{border:1px solid #e4e6eb;border-radius:12px;padding:16px;background:#f7f8fa;margin:6px 0 10px;min-height:75px}
+.creative-preview b{font-size:14px;color:#1c1e21}
+.creative-preview p{font-size:15px;line-height:1.5;margin:8px 0;color:#65676b;white-space:pre-wrap}
+.creative-preview a{font-size:13px;color:#0866ff;font-weight:600}
+@media(max-width:850px){.sidebar{background:#fff}.side-user{padding-bottom:10px}.nav-item{font-size:13px}.workspace{padding:22px 4%}}
+@media(max-width:520px){body{font-size:15px}.header{height:62px}.brand{font-size:16px}.header-right .btn{font-size:12px;padding:8px 10px}.hero h1{font-size:43px}.workspace-head h1{font-size:24px}.stat strong{font-size:23px}.card p,.card li,.panel p,.notice p{font-size:15px}}
