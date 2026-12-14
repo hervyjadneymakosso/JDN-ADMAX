@@ -1,0 +1,17 @@
+name: Package JDNEXIA
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Create project ZIP
+        run: zip -r JDNEXIA-complet.zip . -x ".git/*" ".github/*"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: JDNEXIA-complet
+          path: JDNEXIA-complet.zip
+          retention-days: 14
