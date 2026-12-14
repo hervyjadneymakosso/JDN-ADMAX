@@ -353,3 +353,47 @@ grant execute on function public.request_withdrawal(numeric,text,text) to authen
 
 -- Important : les clics sont des clics qualifiés sur le lien de suivi, pas des personnes identifiées
 -- dans la liste des vues WhatsApp. Les vues de statut restent des preuves déclaratives à contrôler.
+
+
+-- 12) Autoriser l'annonceur à consulter les statistiques de ses propres campagnes.
+drop policy if exists "missions advertiser read" on public.missions;
+create policy "missions advertiser read" on public.missions for select
+ using(exists(select 1 from public.campaigns c where c.id=campaign_id and c.advertiser_id=auth.uid()));
+drop policy if exists "proof advertiser read" on public.proofs;
+create policy "proof advertiser read" on public.proofs for select
+ using(exists(select 1 from public.missions m join public.campaigns c on c.id=m.campaign_id
+              where m.id=mission_id and c.advertiser_id=auth.uid()));
+
+-- 13) Alertes destinées à l'annonceur lorsqu'un paiement est confirmé ou qu'une campagne démarre.
+create or replace function public.notify_advertiser_event() returns trigger
+language plpgsql security definer set search_path=public
+as $$
+declare campaign_name text;
+begin
+ if tg_table_name='payments' and old.status is distinct from new.status and new.status='confirmed' then
+   select name into campaign_name from public.campaigns where id=new.campaign_id;
+   insert into public.notifications(user_id,title,body,kind)
+   values(new.advertiser_id,'Paiement confirmé',
+     'Le paiement de la campagne « '||coalesce(campaign_name,'Campagne')||' » a été vérifié.', 'payment');
+ elsif tg_table_name='campaigns' and old.status is distinct from new.status and new.status='active' then
+   insert into public.notifications(user_id,title,body,kind)
+   values(new.advertiser_id,'Campagne approuvée',
+     'Ta campagne « '||new.name||' » est approuvée. L’administration peut maintenant distribuer les missions.', 'campaign');
+ end if;
+ return new;
+end;
+$$;
+drop trigger if exists advertiser_payment_notification on public.payments;
+create trigger advertiser_payment_notification after update on public.payments
+for each row execute function public.notify_advertiser_event();
+drop trigger if exists advertiser_campaign_notification on public.campaigns;
+create trigger advertiser_campaign_notification after update on public.campaigns
+for each row execute function public.notify_advertiser_event();
+
+-- 14) Suspension des comptes suspects par l'administration.
+alter table public.profiles add column if not exists is_suspended boolean not null default false;
+alter table public.profiles add column if not exists suspension_reason text;
+drop policy if exists "profiles admin update" on public.profiles;
+create policy "profiles admin update" on public.profiles for update
+ using(public.is_admin()) with check(public.is_admin());
+grant update on public.profiles to authenticated;
