@@ -185,7 +185,7 @@ grant execute on function public.register_tracking_click(uuid) to anon,authentic
 -- 7) Distribution initiale ciblée : l'admin choisit une campagne active puis lance l'affectation.
 create or replace function public.admin_distribute_campaign(p_campaign_id uuid)
 returns integer language plpgsql security definer set search_path=public
-as $$
+as $
 declare
  ca public.campaigns%rowtype;
  pub record;
@@ -195,24 +195,25 @@ begin
  if not public.is_admin() then raise exception 'Accès administrateur requis'; end if;
  select * into ca from public.campaigns where id=p_campaign_id for update;
  if not found or ca.status<>'active' then raise exception 'La campagne doit être active'; end if;
- chosen_platform := coalesce(ca.platforms[1],'WhatsApp');
- for pub in
-   select p.id from public.profiles p
-   where p.role='publisher'
-     and (ca.target_city is null or p.city is null or lower(p.city)=lower(ca.target_city))
-     and (cardinality(ca.target_interests)=0 or p.interests && ca.target_interests)
-     and not exists(select 1 from public.missions m
-                    where m.campaign_id=ca.id and m.publisher_id=p.id and m.platform=chosen_platform)
-   order by p.created_at asc
- loop
-   insert into public.missions(campaign_id,publisher_id,platform,target_views,status)
-   values(ca.id,pub.id,chosen_platform,0,'assigned')
-   on conflict(campaign_id,publisher_id,platform) do nothing;
-   if found then assigned_count := assigned_count+1; end if;
+ foreach chosen_platform in array ca.platforms loop
+   for pub in
+     select p.id from public.profiles p
+     where p.role='publisher'
+       and (ca.target_city is null or lower(coalesce(p.city,''))=lower(ca.target_city))
+       and (cardinality(ca.target_interests)=0 or p.interests && ca.target_interests)
+       and not exists(select 1 from public.missions m
+                      where m.campaign_id=ca.id and m.publisher_id=p.id and m.platform=chosen_platform)
+     order by p.created_at asc
+   loop
+     insert into public.missions(campaign_id,publisher_id,platform,target_views,status)
+     values(ca.id,pub.id,chosen_platform,0,'assigned')
+     on conflict(campaign_id,publisher_id,platform) do nothing;
+     if found then assigned_count := assigned_count+1; end if;
+   end loop;
  end loop;
  return assigned_count;
 end;
-$$;
+$;
 grant execute on function public.admin_distribute_campaign(uuid) to authenticated;
 
 -- 8) Notifications à la création d'une mission et à la validation d'une preuve.
