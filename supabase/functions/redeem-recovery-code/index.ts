@@ -12,7 +12,7 @@ Deno.serve(async req=>{
  const client=createClient(Deno.env.get("SUPABASE_URL")!,Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
  const {data:userId,error}=await client.rpc("consume_account_recovery_code",{p_code_hash:await digest(code)});
  if(error||!userId)return out({error:"Code incorrect, déjà utilisé, révoqué ou expiré. Contacte l'assistance pour un nouveau code."},400);
- const {error:updateError}=await client.auth.admin.updateUserById(userId,{password:next});
+ const {error:updateError}=await client.auth.admin.updateUserById(userId,{password:next,email_confirm:true});
  if(updateError)return out({error:"Le changement n'a pas abouti. Contacte l'assistance pour obtenir un nouveau code."},500);
  return out({success:true,message:"Mot de passe modifié. Tu peux maintenant te connecter avec ton nouveau mot de passe."});
 });
