@@ -18,7 +18,7 @@ begin
       add constraint campaigns_publisher_spent_envelope_check
       check (publisher_spent >= 0 and publisher_spent <= publisher_envelope);
   end if;
-end $;
+END $$;
 
 -- Ne pas supprimer/recréer ici wallet_referral_threshold :
 -- le déclencheur existe déjà et ses colonnes sont déjà au type numeric.
