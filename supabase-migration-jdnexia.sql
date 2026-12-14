@@ -2,9 +2,21 @@
 -- Sauvegarder le projet Supabase avant exécution.
 -- Cette migration modifie les structures existantes sans supprimer les comptes/campagnes.
 
+do $
+declare c record;
+begin
+ for c in
+  select conname from pg_constraint
+  where conrelid='public.campaigns'::regclass
+   and pg_get_constraintdef(oid) ilike '%publisher_spent%publisher_envelope%'
+ loop
+  execute format('alter table public.campaigns drop constraint %I',c.conname);
+ end loop;
+end $;
+
 alter table public.campaigns drop column if exists publisher_envelope;
 alter table public.campaigns add column publisher_envelope numeric(14,2)
- generated always as (floor(budget::numeric*0.60*100)/100) stored;
+ generated always as (floor(budget::numeric*0.60*100)/100) stored;\nalter table public.campaigns add constraint campaigns_publisher_spent_envelope_check check(publisher_spent<=publisher_envelope);
 alter table public.campaigns alter column publisher_spent type numeric(14,2) using publisher_spent::numeric;
 alter table public.campaigns alter column budget_reserved type numeric(14,2) using budget_reserved::numeric;
 
