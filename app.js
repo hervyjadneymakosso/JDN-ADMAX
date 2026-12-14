@@ -2,7 +2,7 @@
    Toutes les opérations sensibles passent par les fonctions SQL sécurisées.
    Configurer config.js avant utilisation. */
 const $=s=>document.querySelector(s);
-const state={client:null,user:null,profile:null,view:"overview",authMode:"register",campaigns:[],missions:[],proofs:[],payments:[],withdrawals:[]};
+const state={client:null,user:null,profile:null,notificationChannel:null,view:"overview",authMode:"register",campaigns:[],missions:[],proofs:[],payments:[],withdrawals:[]};
 const roleNames={advertiser:"Annonceur",publisher:"Diffuseur",admin:"Administration"};
 const navByRole={
  advertiser:[["overview","Vue d'ensemble"],["campaigns","Mes campagnes"],["newcampaign","Créer une campagne"],["payments","Paiements"],["reports","Statistiques"],["notifications","Notifications"]],
@@ -29,7 +29,7 @@ function showAuth(mode){if(!configured()){toast("Configure d'abord l'URL et la c
 async function loadUser(user){
  state.user=user;const {data,error}=await state.client.from("profiles").select("*").eq("id",user.id).single();
  if(error){toast("Profil introuvable. Vérifie le déclencheur SQL profiles.");return}
- if(data.is_suspended){await state.client.auth.signOut();state.user=null;state.profile=null;showPublic();toast("Ce compte est suspendu. Contacte l’administration.");return}state.profile=data;$("#userName").textContent=data.full_name||user.email;$("#userRole").textContent=roleNames[data.role]||"Utilisateur";$("#userAvatar").textContent=(data.full_name||"J").slice(0,1).toUpperCase();
+ if(data.is_suspended){await state.client.auth.signOut();state.user=null;state.profile=null;showPublic();toast("Ce compte est suspendu. Contacte l’administration.");return}state.profile=data;if(state.notificationChannel)await state.client.removeChannel(state.notificationChannel);state.notificationChannel=state.client.channel("jdnexia-notifications-"+user.id).on("postgres_changes",{event:"INSERT",schema:"public",table:"notifications",filter:"user_id=eq."+user.id},payload=>{toast(payload.new.title||"Nouvelle notification");if(state.view==="notifications")render()}).subscribe();$("#userName").textContent=data.full_name||user.email;$("#userRole").textContent=roleNames[data.role]||"Utilisateur";$("#userAvatar").textContent=(data.full_name||"J").slice(0,1).toUpperCase();
  $("#publicView").classList.add("hidden");$("#authView").classList.add("hidden");$("#appView").classList.remove("hidden");$("#loginBtn").classList.add("hidden");$("#registerBtn").classList.add("hidden");$("#logoutBtn").classList.remove("hidden");
  buildNav();await render();
 }
@@ -93,6 +93,6 @@ async function renderAdmin(v,root){
 }
 $("#authForm").onsubmit=async e=>{e.preventDefault();if(!state.client){toast("Supabase n'est pas configuré.");return}const email=$("#authEmail").value.trim(),password=$("#authPassword").value;$("#authMessage").textContent="Création du compte…";$("#authSubmit").disabled=true;try{if(state.authMode==="login"){const {data,error}=await state.client.auth.signInWithPassword({email,password});if(error)throw error;if(data.user)await loadUser(data.user)}else{const {data,error}=await state.client.auth.signUp({email,password,options:{data:{full_name:$("#authName").value.trim(),phone:$("#authPhone").value.trim(),city:$("#authCity").value.trim(),interests:$("#authInterests").value.split(",").map(x=>x.trim().toLowerCase()).filter(Boolean),referral_code:$("#authReferral").value.trim().toUpperCase(),requested_role:$("#authRole").value}}});if(error)throw error;if(data.session&&data.user){$("#authMessage").textContent="Compte créé. Ouverture de votre espace…";await loadUser(data.user)}else{$("#authMessage").textContent="Le compte est créé, mais Supabase exige encore une confirmation par e-mail. Pour autoriser l'accès immédiat, désactive « Confirm email » dans Supabase > Authentication > Providers > Email."}}}catch(err){$("#authMessage").textContent=err.message||"Une erreur est survenue."}finally{$("#authSubmit").disabled=false}};
 $("#loginBtn").onclick=()=>showAuth("login");$("#registerBtn").onclick=()=>showAuth("register");$("#heroRegister").onclick=()=>showAuth("register");$("#authSwitch").onclick=()=>showAuth(state.authMode==="login"?"register":"login");$("#backPublic").onclick=showPublic;
-async function logout(){if(state.client)await state.client.auth.signOut();state.user=null;state.profile=null;showPublic()}$("#logoutBtn").onclick=logout;$("#mobileLogout").onclick=logout;
+async function logout(){if(state.notificationChannel){await state.client.removeChannel(state.notificationChannel);state.notificationChannel=null}if(state.client)await state.client.auth.signOut();state.user=null;state.profile=null;showPublic()}$("#logoutBtn").onclick=logout;$("#mobileLogout").onclick=logout;
 $("#modalClose").onclick=()=>$("#modal").classList.add("hidden");$("#modal").onclick=e=>{if(e.target.id==="modal")$("#modal").classList.add("hidden")};
 init();
