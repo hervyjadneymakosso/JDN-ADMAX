@@ -38,6 +38,7 @@ FONCTIONNALITÉS AJOUTÉES
 - Notifications internes : attribution de mission, décision sur une preuve, paiement confirmé, campagne approuvée.
 - Espace notifications avec marquage comme lu.
 - Administration : suspension/réactivation de comptes.
+- Dépôt privé des captures JPG/PNG/WEBP (5 Mo maximum) dans Supabase Storage, avec liens signés pour l'administration.
 - Validation des preuves par l'administration et crédit du portefeuille avec plafond de campagne.
 - Retraits avec seuil minimum de 100 FCFA et historique financier.
 
