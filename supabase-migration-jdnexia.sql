@@ -241,7 +241,7 @@ begin
    insert into public.notifications(user_id,title,body,kind)
    values(new.publisher_id,
      case when new.status='validated' then 'Preuve validée' else 'Preuve refusée' end,
-     case when new.status='validated' then 'Ta preuve a été validée. Consulte ton portefeuille pour voir le montant crédité.'
+     case when new.status='validated' then 'Ta preuve a été validée. Ton portefeuille a été crédité de '||coalesce(new.reward_amount,0)||' FCFA.'
           else 'Ta preuve a été refusée. Consulte le motif dans ton espace.' end,
      'proof');
  end if;
@@ -260,6 +260,8 @@ declare ref uuid; reward_id uuid;
 begin
  if new.available_balance >= 100
     and (tg_op='INSERT' or old.available_balance < 100) then
+   insert into public.notifications(user_id,title,body,kind)
+   values(new.user_id,'Seuil de retrait atteint','Tu as atteint 100 FCFA ou plus. Tu peux demander un retrait depuis ton portefeuille.','wallet');
    select referred_by into ref from public.profiles where id=new.user_id;
    if ref is not null then
      insert into public.referral_rewards(referrer_id,referee_id,amount)
@@ -406,3 +408,22 @@ drop policy if exists "profiles admin update" on public.profiles;
 create policy "profiles admin update" on public.profiles for update
  using(public.is_admin()) with check(public.is_admin());
 grant update on public.profiles to authenticated;
+
+
+-- 15) Notification de retrait réellement payé.
+create or replace function public.notify_withdrawal_paid() returns trigger
+language plpgsql security definer set search_path=public
+as $$
+begin
+ if old.status is distinct from new.status and new.status='paid' then
+   insert into public.notifications(user_id,title,body,kind)
+   values(new.user_id,'Retrait payé',
+     'Ton retrait de '||new.amount||' FCFA a été marqué comme payé. Référence : '||coalesce(new.transfer_reference,'non renseignée')||'.',
+     'withdrawal');
+ end if;
+ return new;
+end;
+$$;
+drop trigger if exists withdrawal_paid_notification on public.withdrawals;
+create trigger withdrawal_paid_notification after update on public.withdrawals
+for each row execute function public.notify_withdrawal_paid();
