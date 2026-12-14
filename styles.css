@@ -310,7 +310,6 @@ th{font-size:11px}td{font-size:14px;padding:14px 11px}
 .recovery-code{margin:18px 0;padding:18px 12px;text-align:center;border:1px dashed #0866ff;border-radius:12px;background:#eaf2ff;color:#0649ad;font:800 25px ui-monospace,monospace;letter-spacing:3px;overflow-wrap:anywhere}
 
 .support-float{position:fixed!important;right:14px!important;bottom:12px!important;z-index:9999!important;display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:999px;padding:12px 18px;background:#0756d8!important;color:#fff!important;font-size:13px;font-weight:800;box-shadow:0 5px 18px rgba(7,86,216,.3)!important;cursor:pointer;transition:transform .18s,filter .18s}.support-float:hover{filter:brightness(.94);transform:translateY(-2px)}.support-float:active{transform:scale(.97)}@media(max-width:520px){.support-float{right:12px!important;bottom:10px!important;padding:11px 15px;font-size:12px}}
-/* Aide W : vert WhatsApp plus profond, contrasté et visible */
-.support-float{background:#075E54!important;color:#fff!important;box-shadow:0 5px 18px rgba(7,94,84,.38)!important}
-.support-float svg{color:#fff!important;fill:currentColor}
-.support-float:hover{background:#128C7E!important;filter:none!important}
+
+/* Aide W : bouton bleu JDN placé à la fin de l'accueil, pas flottant pendant le défilement */
+.support-float{position:static!important;display:flex!important;width:max-content;margin:18px 4% 28px auto!important;align-items:center;justify-content:center;border:0;border-radius:10px;padding:12px 20px;background:#0756d8!important;color:#fff!important;font-size:13px;font-weight:800;box-shadow:0 5px 18px rgba(7,86,216,.22)!important;cursor:pointer;transition:transform .18s,filter .18s}.support-float:hover{filter:brightness(.94);transform:translateY(-2px)}.support-float:active{transform:scale(.97)}@media(max-width:520px){.support-float{margin:14px 4% 22px auto!important;padding:11px 16px;font-size:12px}}
