@@ -27,3 +27,7 @@
 .track-card p{font-size:12px;line-height:1.7;color:var(--muted)}
 .track-count{width:68px;height:68px;border-radius:50%;display:grid;place-items:center;margin:22px auto;background:#edf4ff;color:var(--blue);font-size:28px;font-weight:800}
 .track-card .hint{margin-top:20px}
+
+.workspace-actions{display:flex;align-items:center;gap:8px}
+#notificationBell{white-space:nowrap}
+#notificationCount{display:inline-grid;place-items:center;min-width:18px;height:18px;border-radius:99px;background:#eaf1ff;color:#0756d8;padding:0 5px;font-size:10px;font-weight:800}
