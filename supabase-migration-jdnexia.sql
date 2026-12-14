@@ -149,9 +149,10 @@ $$;
 
 -- 6) Lien de suivi : une seule conversion qualifiée par mission / empreinte / jour.
 -- Le site attend 5 secondes avant d'appeler cette fonction. L'IP brute n'est pas stockée.
-create or replace function public.register_tracking_click(p_token uuid)
+drop function if exists public.register_tracking_click(uuid);
+create or replace function public.register_tracking_click(p_token uuid,p_visitor_key text default null)
 returns jsonb language plpgsql security definer set search_path=public
-as $$
+as $
 declare
  mi public.missions%rowtype;
  ca public.campaigns%rowtype;
@@ -168,7 +169,7 @@ begin
  headers := coalesce(nullif(current_setting('request.headers',true),''),'{}')::jsonb;
  ip := split_part(coalesce(headers->>'cf-connecting-ip',headers->>'x-real-ip',headers->>'x-forwarded-for','unknown'),',',1);
  ua := coalesce(headers->>'user-agent','unknown');
- fingerprint := encode(digest(ip||'|'||ua||'|'||p_token::text,'sha256'),'hex');
+ fingerprint := encode(digest(ip||'|'||ua||'|'||coalesce(nullif(p_visitor_key,''),'no-browser-key')||'|'||p_token::text,'sha256'),'hex');
  insert into public.tracking_clicks(mission_id,campaign_id,visitor_hash)
  values(mi.id,ca.id,fingerprint)
  on conflict(campaign_id,visitor_hash,clicked_on) do nothing
@@ -180,7 +181,7 @@ begin
  );
 end;
 $$;
-grant execute on function public.register_tracking_click(uuid) to anon,authenticated;
+grant execute on function public.register_tracking_click(uuid,text) to anon,authenticated;
 
 -- 7) Distribution initiale ciblée : l'admin choisit une campagne active puis lance l'affectation.
 create or replace function public.admin_distribute_campaign(p_campaign_id uuid)
