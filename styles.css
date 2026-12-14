@@ -311,3 +311,8 @@ th{font-size:11px}td{font-size:14px;padding:14px 11px}
 
 .support-float{position:fixed;right:14px;bottom:7px;z-index:30;display:inline-flex;align-items:center;justify-content:center;gap:9px;border:0;border-radius:999px;padding:12px 17px;background:#25D366;color:#fff;font-size:13px;font-weight:800;box-shadow:0 5px 18px rgba(37,211,102,.35);cursor:pointer;transition:transform .18s,filter .18s}.support-float svg{width:21px;height:21px;flex:none}.support-float:hover{filter:brightness(.96);transform:translateY(-2px)}.support-float:active{transform:scale(.97)}@media(max-width:520px){.support-float{right:9px;bottom:5px;padding:10px 14px;font-size:12px}.support-float svg{width:19px;height:19px}}
 @media(max-width:520px){.support-float{right:12px;bottom:12px;padding:11px 14px;font-size:12px}}
+
+/* Aide W : vert WhatsApp plus profond, contrasté et visible */
+.support-float{background:#075E54!important;color:#fff!important;box-shadow:0 5px 18px rgba(7,94,84,.38)!important}
+.support-float svg{color:#fff!important;fill:currentColor}
+.support-float:hover{background:#128C7E!important;filter:none!important}
