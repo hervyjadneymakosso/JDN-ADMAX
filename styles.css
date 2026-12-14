@@ -14,3 +14,16 @@
 @keyframes introPop{from{opacity:0;transform:scale(.72) rotate(-8deg)}to{opacity:1;transform:scale(1) rotate(0)}}
 @keyframes introProgress{from{transform:translateX(-130%)}to{transform:translateX(260%)}}
 @keyframes introFade{to{opacity:0;visibility:hidden;pointer-events:none}}
+
+/* JDNEXIA notifications et page de suivi */
+.notice{padding:14px 15px;border:1px solid var(--line);border-radius:11px;margin:10px 0;background:#fff}
+.notice.read{opacity:.65;background:#f8fafd}
+.notice p{font-size:12px;line-height:1.6;color:var(--muted);margin:7px 0}
+.notice small{font-size:10px;color:#8b96a8}
+.track-body{min-height:100vh;display:grid;place-items:center;padding:22px;background:linear-gradient(145deg,#f2f7ff,#fff)}
+.track-card{width:min(470px,100%);background:#fff;border:1px solid var(--line);border-radius:20px;padding:30px;box-shadow:var(--shadow);text-align:center}
+.track-logo{width:78px;height:78px;object-fit:contain;margin-bottom:14px}
+.track-card h1{font:800 27px Arial,Helvetica,sans-serif;margin:13px 0}
+.track-card p{font-size:12px;line-height:1.7;color:var(--muted)}
+.track-count{width:68px;height:68px;border-radius:50%;display:grid;place-items:center;margin:22px auto;background:#edf4ff;color:var(--blue);font-size:28px;font-weight:800}
+.track-card .hint{margin-top:20px}
