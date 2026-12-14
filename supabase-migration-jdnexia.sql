@@ -169,7 +169,7 @@ begin
  headers := coalesce(nullif(current_setting('request.headers',true),''),'{}')::jsonb;
  ip := split_part(coalesce(headers->>'cf-connecting-ip',headers->>'x-real-ip',headers->>'x-forwarded-for','unknown'),',',1);
  ua := coalesce(headers->>'user-agent','unknown');
- fingerprint := encode(digest(ip||'|'||ua||'|'||coalesce(nullif(p_visitor_key,''),'no-browser-key')||'|'||p_token::text,'sha256'),'hex');
+ fingerprint := encode(digest(ip||'|'||ua||'|'||coalesce(nullif(p_visitor_key,''),'no-browser-key'),'sha256'),'hex');
  insert into public.tracking_clicks(mission_id,campaign_id,visitor_hash)
  values(mi.id,ca.id,fingerprint)
  on conflict(campaign_id,visitor_hash,clicked_on) do nothing
