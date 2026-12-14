@@ -499,3 +499,23 @@ end;
 $$;
 
 commit;
+
+-- 20) Médias publicitaires image/vidéo : accès limité aux diffuseurs assignés.
+update storage.buckets
+set file_size_limit=52428800,
+    allowed_mime_types=array['image/jpeg','image/png','image/webp','video/mp4','video/webm']
+where id='jdnexia-proofs';
+
+drop policy if exists "JDNEXIA assigned publisher read campaign media" on storage.objects;
+create policy "JDNEXIA assigned publisher read campaign media"
+on storage.objects for select to authenticated
+using (
+  bucket_id='jdnexia-proofs'
+  and exists (
+    select 1
+    from public.campaigns c
+    join public.missions m on m.campaign_id=c.id
+    where m.publisher_id=auth.uid()
+      and c.media_url=storage.objects.name
+  )
+);
