@@ -136,8 +136,7 @@ async function renderAdmin(v,root){
  const drawUsers=term=>{const q=(term||"").trim().toLowerCase(),filtered=(rows||[]).filter(u=>[u.full_name,u.email,u.phone,u.city,u.id,u.role].some(v=>String(v||"").toLowerCase().includes(q)));
  let html='<div class="table-wrap"><table><thead><tr><th>Nom complet</th><th>E-mail</th><th>Téléphone</th><th>Rôle</th><th>État</th><th>Actions</th></tr></thead><tbody>';
  filtered.forEach(u=>{html+='<tr><td>'+esc(u.full_name||"—")+'</td><td>'+esc(u.email||"—")+'</td><td>'+esc(u.phone||"—")+'</td><td>'+esc(u.role||"—")+'</td><td>'+(u.is_suspended?"Suspendu":"Actif")+'</td><td><button class="btn ghost btn-small" data-user-details="'+u.id+'">Voir</button> <button class="btn primary btn-small" data-recovery-code="'+u.id+'">Générer un code</button> ';
- if(u.role==="admin")html+='Protégé';else html+='<button class="btn ghost btn-small" data-suspend-user="'+u.id+'" data-suspended="'+(u.is_suspended?"true":"false")+'">'+(u.is_suspended?"Réactiver":"Suspendre")+'</button> <button class="btn danger btn-small" data-delete-user="'+u.id+'" data-user-name="'+esc(u.full_name||u.email||u.id)+'">Supprimer</button>';
- html+='</td></tr>'});
+ if(u.role==="admin")html+='Protégé';else html+='<button class="btn primary btn-small" data-recovery-code="'+u.id+'">Générer un code</button> <button class="btn ghost btn-small" data-suspend-user="'+u.id+'" data-suspended="'+(u.is_suspended?"true":"false")+'">'+(u.is_suspended?"Réactiver":"Suspendre")+'</button> <button class="btn danger btn-small" data-delete-user="'+u.id+'" data-user-name="'+esc(u.full_name||u.email||u.id)+'">Supprimer</button>';html+='</td></tr>'});
  target.innerHTML=filtered.length?html+'</tbody></table></div>':'<div class="empty">Aucun utilisateur correspondant.</div>';};
  drawUsers("");search.oninput=()=>drawUsers(search.value);
  target.addEventListener("click",async e=>{
