@@ -126,12 +126,13 @@ begin
    select id into referrer from public.profiles
    where referral_code=upper(trim(new.raw_user_meta_data->>'referral_code')) limit 1;
  end if;
- insert into public.profiles(id,full_name,role,phone,city,referred_by)
+ insert into public.profiles(id,full_name,role,phone,city,interests,referred_by)
  values(new.id,
    coalesce(new.raw_user_meta_data->>'full_name',''),
    requested::public.user_role,
    nullif(new.raw_user_meta_data->>'phone',''),
    nullif(new.raw_user_meta_data->>'city',''),
+   coalesce(array(select jsonb_array_elements_text(coalesce(new.raw_user_meta_data->'interests','[]'::jsonb))), '{}'),
    referrer)
  on conflict(id) do nothing;
  insert into public.wallets(user_id) values(new.id) on conflict(user_id) do nothing;
