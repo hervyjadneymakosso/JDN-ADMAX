@@ -13,6 +13,19 @@ ALTER TABLE public.campaigns
   ADD CONSTRAINT campaigns_duration_hours_check
   CHECK (duration_hours >= 0 AND duration_hours <= 23);
 
+-- Donner aussi une date de fin aux campagnes déjà actives.
+UPDATE public.campaigns
+SET starts_at = COALESCE(starts_at, created_at, now()),
+    ends_at = COALESCE(
+      ends_at,
+      COALESCE(starts_at, created_at, now()) +
+      make_interval(
+        days => GREATEST(COALESCE(duration_days, 0), 0),
+        hours => GREATEST(COALESCE(duration_hours, 0), 0)
+      )
+    )
+WHERE status = 'active' AND ends_at IS NULL;
+
 CREATE OR REPLACE FUNCTION public.jdn_set_campaign_schedule()
 RETURNS trigger
 LANGUAGE plpgsql
