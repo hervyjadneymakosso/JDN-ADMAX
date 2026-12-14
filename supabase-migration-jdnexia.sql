@@ -152,7 +152,7 @@ $$;
 drop function if exists public.register_tracking_click(uuid);
 create or replace function public.register_tracking_click(p_token uuid,p_visitor_key text default null)
 returns jsonb language plpgsql security definer set search_path=public
-as $
+as $$
 declare
  mi public.missions%rowtype;
  ca public.campaigns%rowtype;
@@ -187,7 +187,7 @@ grant execute on function public.register_tracking_click(uuid,text) to anon,auth
 -- 7) Distribution initiale ciblée : l'admin choisit une campagne active puis lance l'affectation.
 create or replace function public.admin_distribute_campaign(p_campaign_id uuid)
 returns integer language plpgsql security definer set search_path=public
-as $
+as $$
 declare
  ca public.campaigns%rowtype;
  pub record;
@@ -215,7 +215,7 @@ begin
  end loop;
  return assigned_count;
 end;
-$;
+$$;
 grant execute on function public.admin_distribute_campaign(uuid) to authenticated;
 
 -- 8) Notifications à la création d'une mission et à la validation d'une preuve.
