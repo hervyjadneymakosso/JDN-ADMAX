@@ -48,3 +48,52 @@ SET email = u.email
 FROM auth.users u
 WHERE u.id = p.id
   AND p.email IS DISTINCT FROM u.email;
+
+-- Compléter le déclencheur d'inscription existant pour enregistrer l'e-mail
+-- dès la création du profil, sans exposer le mot de passe.
+CREATE OR REPLACE FUNCTION public.handle_new_user()
+RETURNS trigger
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public
+AS $$
+DECLARE
+  requested text;
+  referrer uuid;
+BEGIN
+  requested := coalesce(NEW.raw_user_meta_data->>'requested_role','advertiser');
+  IF requested NOT IN ('advertiser','publisher') THEN
+    requested := 'advertiser';
+  END IF;
+
+  IF nullif(NEW.raw_user_meta_data->>'referral_code','') IS NOT NULL THEN
+    SELECT id INTO referrer
+    FROM public.profiles
+    WHERE referral_code = upper(trim(NEW.raw_user_meta_data->>'referral_code'))
+    LIMIT 1;
+  END IF;
+
+  INSERT INTO public.profiles(id,email,full_name,role,phone,city,interests,referred_by)
+  VALUES(
+    NEW.id,
+    NEW.email,
+    coalesce(NEW.raw_user_meta_data->>'full_name',''),
+    requested::public.user_role,
+    nullif(NEW.raw_user_meta_data->>'phone',''),
+    nullif(NEW.raw_user_meta_data->>'city',''),
+    coalesce(array(
+      SELECT jsonb_array_elements_text(
+        coalesce(NEW.raw_user_meta_data->'interests','[]'::jsonb)
+      )
+    ), '{}'),
+    referrer
+  )
+  ON CONFLICT(id) DO UPDATE SET email = EXCLUDED.email;
+
+  INSERT INTO public.wallets(user_id)
+  VALUES(NEW.id)
+  ON CONFLICT(user_id) DO NOTHING;
+
+  RETURN NEW;
+END;
+$$;
