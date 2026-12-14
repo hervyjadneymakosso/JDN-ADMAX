@@ -35,7 +35,7 @@ FONCTIONNALITÉS AJOUTÉES
 - Page track.html : après 5 secondes sur la page, le visiteur doit continuer vers la destination ; le clic qualifié est enregistré une fois par empreinte, mission et jour.
 - Les empreintes de suivi sont hachées ; l'adresse IP brute n'est pas enregistrée dans la table de clics.
 - Statistiques annonceur : vues de statut validées, clics suivis et nombre de diffuseurs affectés.
-- Notifications internes : attribution de mission, décision sur une preuve, paiement confirmé, campagne approuvée.
+- Notifications internes en temps réel lorsque l'utilisateur est connecté : attribution de mission, décision sur une preuve, paiement confirmé, campagne approuvée, seuil de retrait atteint et retrait payé.
 - Espace notifications avec marquage comme lu.
 - Administration : suspension/réactivation de comptes.
 - Dépôt privé des captures JPG/PNG/WEBP (5 Mo maximum) dans Supabase Storage, avec liens signés pour l'administration.
