@@ -753,5 +753,6 @@ body > a.apk-float .apk-float-copy small{display:none!important}
 }
 
 
-/* Masquer totalement l’en-tête public dans les espaces connectés */
-body.app-authenticated > header.header{display:none!important}
+
+/* L’en-tête public est masqué uniquement lorsque l’espace connecté est affiché. */
+@supports selector(body:has(#appView:not(.hidden))){body:has(#appView:not(.hidden)) > header.header{display:none!important}}
