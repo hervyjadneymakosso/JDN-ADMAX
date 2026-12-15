@@ -11,8 +11,10 @@ import android.webkit.WebViewClient;
 import android.webkit.WebSettings;
 import android.webkit.WebResourceRequest;
 import android.graphics.Bitmap;
+import android.graphics.Color;
 import android.view.View;
 import android.webkit.DownloadListener;
+import android.view.Window;
 
 public class MainActivity extends Activity {
     private WebView webView;
@@ -23,11 +25,18 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        getWindow().getDecorView().setSystemUiVisibility(
-            View.SYSTEM_UI_FLAG_LAYOUT_STABLE | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
-        );
+
+        // Ne pas dessiner le WebView sous la barre d'état Android.
+        Window window = getWindow();
+        window.clearFlags(android.view.WindowManager.LayoutParams.FLAG_FULLSCREEN);
+        window.setStatusBarColor(Color.rgb(8, 102, 255));
+        window.setNavigationBarColor(Color.rgb(255, 255, 255));
+        window.getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_VISIBLE);
+
         webView = new WebView(this);
+        webView.setFitsSystemWindows(true);
         setContentView(webView);
+
         WebSettings settings = webView.getSettings();
         settings.setJavaScriptEnabled(true);
         settings.setDomStorageEnabled(true);
