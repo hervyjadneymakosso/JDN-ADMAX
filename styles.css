@@ -701,3 +701,14 @@ th{font-size:12px;font-weight:700}
     visibility:visible!important;opacity:1!important;
   }
 }
+
+/* Fenêtre obligatoire de première visite : invitation à installer l'application Android */
+.install-gate{position:fixed;inset:0;z-index:10000;display:flex;align-items:center;justify-content:center;padding:22px;background:rgba(10,22,42,.72);backdrop-filter:blur(7px)}
+.install-gate.hidden{display:none!important}
+.install-card{width:min(100%,430px);padding:28px 22px;border-radius:22px;background:#fff;box-shadow:0 24px 80px rgba(0,0,0,.25);text-align:center}
+.install-logo{width:76px;height:76px;object-fit:contain;margin:0 auto 12px}
+.install-card h2{margin:10px 0;font-size:25px;color:#14213d}
+.install-card p{font-size:15px;line-height:1.65;color:#536174;margin:12px 0 20px}
+.install-card .btn{display:flex;align-items:center;justify-content:center;min-height:50px;margin-top:10px;text-decoration:none;font-size:15px}
+.install-card small{display:block;margin-top:16px;color:#7b8798;font-size:12px;line-height:1.5}
+body.install-gate-open{overflow:hidden}
