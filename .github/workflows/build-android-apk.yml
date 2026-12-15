@@ -29,7 +29,7 @@ jobs:
           gradle-version: '8.9'
 
       - name: Build APK
-        run: gradle --no-daemon --stacktrace assembleDebug
+        run: cd android && gradle --no-daemon --stacktrace assembleDebug
 
       - name: Publish APK release
         uses: softprops/action-gh-release@v2
