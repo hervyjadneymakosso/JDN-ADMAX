@@ -164,7 +164,7 @@ async function renderAdvertiser(v,root){
      if(file.size>52428800)throw new Error("Le fichier dépasse la limite autorisée de 50 Mo.");
      const ext=(file.name.split(".").pop()||"").toLowerCase();
      const mimeByExtension={jpg:"image/jpeg",jpeg:"image/jpeg",png:"image/png",webp:"image/webp",mp4:"video/mp4",webm:"video/webm"};
-     const mediaType=(!file.type||file.type==="application/octet-stream")?mimeByExtension[ext]:file.type;
+     const allowedMediaTypes=["image/jpeg","image/png","image/webp","video/mp4","video/webm"];const mediaType=(mimeByExtension[ext]&&(!file.type||file.type==="application/octet-stream"||!allowedMediaTypes.includes(file.type)))?mimeByExtension[ext]:file.type;
      if(!["image/jpeg","image/png","image/webp","video/mp4","video/webm"].includes(mediaType))throw new Error("Format non pris en charge. Utilise une image JPG, PNG, WEBP ou une vidéo MP4/WEBM.");
      const safe=file.name.replace(/[^a-z0-9._-]/gi,"_");mediaPath=state.user.id+"/campaigns/"+Date.now()+"-"+safe;
      msg.textContent=mediaType.startsWith("video/")?"Téléversement de la vidéo en cours…":"Téléversement de l’image en cours…";
