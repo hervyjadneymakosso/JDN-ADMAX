@@ -728,7 +728,7 @@ body > a.apk-float{
  opacity:0!important;visibility:hidden!important;pointer-events:none!important;
  transition:opacity .2s ease,visibility .2s ease!important;
 }
-body.intro-complete.apk-at-page-bottom > a.apk-float{
+body.intro-complete.apk-at-page-bottom.apk-public-home > a.apk-float{
  opacity:1!important;visibility:visible!important;pointer-events:auto!important;
 }
 body > a.apk-float .apk-float-icon{
