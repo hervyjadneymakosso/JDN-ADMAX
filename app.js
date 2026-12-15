@@ -113,7 +113,7 @@ $("#adCreateCampaign")?.addEventListener("click",()=>{state.view="newcampaign";b
    }
    const proofRows=await Promise.all(proofs.map(async p=>{
     let url=p.proof_url||"";
-    if(url&&!/^https?:\\/\\//i.test(url)){
+    if(url && !url.startsWith("http://") && !url.startsWith("https://")){
      const {data,error}=await state.client.storage.from("jdnexia-proofs").createSignedUrl(url,3600);
      if(!error)url=data?.signedUrl||"";
     }
