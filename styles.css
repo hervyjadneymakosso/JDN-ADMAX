@@ -620,3 +620,27 @@ th{font-size:12px;font-weight:700}
 
 /* Formulaire annonceur : sélection média et explications tarifaires */
 .media-picker{border:1px solid #dce5f1;border-radius:12px;padding:14px;background:#f8faff;display:grid;gap:9px}.media-select{width:100%;min-height:46px;font-size:14px}.media-preview:empty{display:none}.media-preview img,.media-preview video{display:block;width:100%;max-height:260px;object-fit:contain;border-radius:10px;background:#101828}.campaign-guidance{margin-top:8px;padding:18px;border:1px solid #d8e4f5;border-radius:14px;background:#f7f9fc;color:#344054}.campaign-guidance h4{font-size:17px;margin:0 0 10px;color:#172b4d}.campaign-guidance p{font-size:14px;line-height:1.65;margin:10px 0;color:#475467}.price-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0}.price-grid>div{background:#fff;border:1px solid #dce5f1;border-radius:11px;padding:13px;display:grid;gap:4px}.price-grid strong{font-size:23px;color:#0756d8}.price-grid span{font-size:13px;color:#475467}@media(max-width:520px){.campaign-guidance{padding:14px}.campaign-guidance p{font-size:14px}.price-grid{gap:7px}.price-grid>div{padding:10px}.price-grid strong{font-size:20px}.price-grid span{font-size:12px}}
+
+
+/* En-tête mobile : contenu entièrement visible sous la barre d'état Android */
+@media(max-width:760px){
+  .header{
+    position:relative!important;top:auto!important;inset-block-start:auto!important;
+    height:auto!important;min-height:76px!important;
+    padding:12px max(14px,env(safe-area-inset-right)) 12px max(14px,env(safe-area-inset-left))!important;
+    display:flex!important;flex-wrap:wrap!important;align-items:center!important;
+    justify-content:space-between!important;gap:10px 12px!important;
+    overflow:visible!important;
+  }
+  .brand{flex:0 1 auto;min-width:0;display:flex;align-items:center;gap:8px;line-height:1.2}
+  .brand img{width:42px!important;height:42px!important;flex:0 0 42px}
+  .header-right{flex:1 1 100%;width:100%;min-width:0;display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:8px}
+  .header-right .btn{min-height:42px;padding:10px 13px!important;font-size:13px!important;line-height:1.2;white-space:nowrap}
+  .header-right .state{display:none}
+}
+@media(max-width:380px){
+  .header{padding-inline:12px!important;gap:8px!important}
+  .brand{font-size:16px}
+  .header-right{justify-content:space-between}
+  .header-right .btn{flex:1 1 auto;padding-inline:9px!important;font-size:12px!important}
+}
