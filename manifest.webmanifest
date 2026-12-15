@@ -1,0 +1,23 @@
+{
+  "name": "JDN ADMAX",
+  "short_name": "JDN ADMAX",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#0756d8",
+  "icons": [
+    {
+      "src": "/logo-jdn-admax.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/logo-jdn-admax.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
