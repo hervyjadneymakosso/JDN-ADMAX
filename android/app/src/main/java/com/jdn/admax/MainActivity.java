@@ -66,8 +66,8 @@ public class MainActivity extends Activity {
         webView.setDownloadListener((url, userAgent, contentDisposition, mimeType, contentLength) -> {
             try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url))); } catch (Exception ignored) {}
         });
-        if (savedInstanceState == null) webView.loadUrl(HOME);
-        else webView.restoreState(savedInstanceState);
+        // Toujours démarrer sur l’accueil public, sans restaurer l’ancien tableau de bord WebView.
+        webView.loadUrl(HOME);
     }
 
     private boolean openExternal(String url) {
