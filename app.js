@@ -23,25 +23,15 @@ async function bindPushSettings(root){
  disable.onclick=async()=>{disable.disabled=true;try{const reg=await navigator.serviceWorker.getRegistration("/");const sub=await reg?.pushManager.getSubscription();if(sub){const endpoint=sub.endpoint;await sub.unsubscribe();const {error}=await state.client.from("push_subscriptions").delete().eq("user_id",state.user.id).eq("endpoint",endpoint);if(error)throw error}status.textContent="Notifications désactivées sur cet appareil.";enable.disabled=false;toast("Notifications désactivées.")}catch(e){status.textContent=e.message||"Désactivation impossible."}finally{disable.disabled=false}};
 }
 
-async function uploadCampaignVideoTus(file,path,contentType,onProgress){
+async function uploadCampaignMedia(file,path,contentType,onProgress){
  const {data:{session},error:sessionError}=await state.client.auth.getSession();
  if(sessionError)throw sessionError;
- if(!session?.access_token)throw new Error("Session expirée. Reconnecte-toi puis recommence.");
- if(!window.tus?.Upload)throw new Error("Le module de transfert vidéo n’a pas chargé. Actualise la page et réessaie.");
- const projectRef=new URL(JDN_CONFIG.SUPABASE_URL).hostname.split(".")[0];
- return await new Promise((resolve,reject)=>{
-  const upload=new tus.Upload(file,{
-   endpoint:"https://"+projectRef+".storage.supabase.co/storage/v1/upload/resumable",
-   retryDelays:[0,3000,5000,10000,20000],
-   headers:{authorization:"Bearer "+session.access_token,apikey:JDN_CONFIG.SUPABASE_ANON_KEY},
-   uploadDataDuringCreation:true,removeFingerprintOnSuccess:true,chunkSize:6*1024*1024,
-   metadata:{bucketName:"jdnexia-proofs",objectName:path,contentType,cacheControl:"3600",metadata:JSON.stringify({source:"advertiser_campaign"})},
-   onError:reject,
-   onProgress:(uploaded,total)=>onProgress?.(Math.min(100,Math.round(uploaded/total*100))),
-   onSuccess:resolve
-  });
-  upload.findPreviousUploads().then(previous=>{if(previous.length)upload.resumeFromPreviousUpload(previous[0]);upload.start()}).catch(reject);
- });
+ if(!session?.access_token)throw new Error("Votre session a expiré. Reconnectez-vous puis recommencez.");
+ onProgress?.(5);
+ const {data,error}=await state.client.storage.from("jdnexia-proofs").upload(path,file,{upsert:false,contentType,cacheControl:"3600"});
+ if(error)throw new Error("Le transfert du média a échoué : "+error.message);
+ onProgress?.(100);
+ return data;
 }
 function money(v){return new Intl.NumberFormat("fr-FR").format(Number(v||0))+" FCFA"}
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
@@ -168,24 +158,24 @@ async function renderAdvertiser(v,root){
    <div class="wide media-picker"><span class="field-label">Visuel de la campagne (facultatif)</span><input id="campaignMediaFile" name="media_file" type="file" accept=".jpg,.jpeg,.png,.webp,.mp4,.webm,image/jpeg,image/png,image/webp,video/mp4,video/webm" hidden><button class="btn ghost media-select" type="button" id="chooseCampaignMedia">＋ Choisir une image ou une vidéo</button><p class="hint" id="campaignMediaName">Formats acceptés : JPG, PNG, WEBP, MP4 et WEBM · 50 Mo maximum.</p><div id="campaignMediaPreview" class="media-preview"></div></div>
    <label>Ville ciblée (facultatif)<input name="target_city" placeholder="Brazzaville"></label>
    <label>Centres d’intérêt (facultatif)<input name="target_interests" placeholder="mode, beauté, restauration"></label>
-   <div class="wide campaign-guidance"><h4>Tarifs et conditions de votre campagne</h4>
+   <div class="wide campaign-guidance"><h4>Conditions commerciales et modalités de facturation</h4>
    <div class="price-grid"><div><strong>2 FCFA</strong><span>par vue validée</span></div><div><strong>1 FCFA</strong><span>par clic WhatsApp qualifié</span></div></div>
-   <p>Chaque vue validée est facturée 2 FCFA : 1 FCFA est attribué au diffuseur et 1 FCFA couvre la gestion de JDN ADMAX et les frais de fonctionnement. Chaque clic WhatsApp qualifié est facturé 1 FCFA supplémentaire : 0,50 FCFA revient au diffuseur et 0,50 FCFA couvre JDN ADMAX et les frais. Un seul clic bonus est comptabilisé par vue rémunérée.</p>
-   <p>Un clic qualifié est un clic unique enregistré sur votre lien WhatsApp. Il ne garantit pas que le visiteur a effectivement envoyé un message.</p>
-   <div class="budget-explainer"><strong>Votre budget est libre</strong><p>Le minimum est de 1 000 FCFA, quelle que soit la durée. Vous pouvez saisir le montant de votre choix : 1 250 FCFA, 1 500 FCFA, 2 500 FCFA ou davantage.</p><p id="campaignEstimate">À titre indicatif, votre budget peut financer jusqu’à 500 vues validées à 2 FCFA chacune, hors clics WhatsApp qualifiés.</p></div>
-   <p><strong>Comment fonctionne la durée ?</strong> Les durées de 1, 3, 7, 15 ou 30 jours indiquent la période maximale pendant laquelle la campagne peut être diffusée. Choisir 7 jours ne signifie pas que tout le budget sera obligatoirement dépensé le 7e jour. La diffusion se fait progressivement selon les missions réalisées et les résultats validés. Elle s’arrête lorsque le budget est consommé ou lorsque la durée choisie arrive à son terme. Le budget restant n’ajoute pas automatiquement de jours.</p>
-   <p>Après votre demande, la campagne reste en attente. La diffusion commence uniquement après vérification du paiement reçu et validation par l’administration.</p>
+   <p><strong>Facturation des résultats.</strong> Chaque vue validée est facturée 2 FCFA. Sur ce montant, 1 FCFA rémunère le diffuseur et 1 FCFA revient à JDN ADMAX au titre de la gestion de la plateforme et de ses frais d’exploitation. Chaque clic WhatsApp qualifié est facturé 1 FCFA supplémentaire, réparti à parts égales : 0,50 FCFA pour le diffuseur et 0,50 FCFA pour JDN ADMAX.</p>
+   <p><strong>Définition d’un clic qualifié.</strong> Il s’agit d’un clic unique, détecté et enregistré sur le lien de destination WhatsApp associé à votre publicité. Le suivi confirme l’ouverture du lien, mais ne permet pas à lui seul de certifier qu’un message a été envoyé.</p>
+   <div class="budget-explainer"><strong>Un budget adapté à vos objectifs</strong><p>Vous choisissez librement le montant de votre investissement, à partir de 1 000 FCFA. Il n’existe pas de paliers obligatoires : 1 250 FCFA, 1 500 FCFA, 2 350 FCFA ou tout autre montant entier supérieur au minimum sont acceptés.</p><p id="campaignEstimate">Estimation indicative : avec 1 250 FCFA, le budget pourrait financer jusqu’à 625 vues validées à 2 FCFA, si aucun clic WhatsApp qualifié supplémentaire n’est facturé. Les résultats réels varient selon les clics enregistrés et les validations.</p></div>
+   <p><strong>Durée de diffusion.</strong> La durée sélectionnée (1, 3, 7, 15 ou 30 jours) correspond à la période maximale pendant laquelle votre campagne est éligible à la diffusion. Elle ne constitue ni une promesse de dépense intégrale, ni une garantie que le budget sera consommé le dernier jour. La diffusion progresse au rythme des missions réalisées et des résultats validés. Elle prend fin dès que le budget disponible est épuisé ou lorsque la période sélectionnée arrive à échéance. Tout solde non consommé à l’échéance reste soumis aux conditions de gestion et de remboursement applicables.</p>
+   <p><strong>Mise en ligne.</strong> Votre campagne est d’abord soumise au contrôle de JDN ADMAX. Sa diffusion débute uniquement après vérification effective du paiement et validation de son contenu par l’administration.</p>
    <button class="btn primary full" type="submit" id="campaignCreateSubmit">Enregistrer la campagne</button><p id="campaignCreateMessage" class="message" role="status"></p></div>
   </form>`);
   const mediaInput=$("#campaignMediaFile"),mediaButton=$("#chooseCampaignMedia"),mediaName=$("#campaignMediaName"),mediaPreview=$("#campaignMediaPreview");let mediaPreviewUrl=null;mediaButton?.addEventListener("click",()=>mediaInput?.click());mediaInput?.addEventListener("change",()=>{const file=mediaInput.files?.[0];if(mediaPreviewUrl){URL.revokeObjectURL(mediaPreviewUrl);mediaPreviewUrl=null}mediaPreview.innerHTML="";if(!file){mediaName.textContent="Formats acceptés : JPG, PNG, WEBP, MP4 et WEBM · 50 Mo maximum.";return}mediaName.textContent=file.name+" · "+(file.size/1048576).toFixed(1)+" Mo";mediaPreviewUrl=URL.createObjectURL(file);if(file.type.startsWith("video/")||/\.(mp4|webm)$/i.test(file.name)){mediaPreview.innerHTML=`<video controls playsinline preload="metadata" src="${mediaPreviewUrl}"></video>`}else if(file.type.startsWith("image/")||/\.(jpe?g|png|webp)$/i.test(file.name)){mediaPreview.innerHTML=`<img src="${mediaPreviewUrl}" alt="Aperçu du visuel sélectionné">`}});
   const durationInput=$("#campaignCreateForm [name=duration_days]"),budgetInput=$("#campaignCreateForm [name=budget]"),estimate=$("#campaignEstimate");
-  const updateCampaignEstimate=()=>{const amount=Math.max(0,Math.floor(Number(budgetInput.value)||0));if(estimate)estimate.textContent="Avec "+money(amount)+", vous pouvez financer jusqu’à "+Math.floor(amount/2).toLocaleString("fr-FR")+" vues validées à 2 FCFA chacune, hors clics WhatsApp qualifiés. Le nombre réel dépendra aussi des clics facturés et des résultats validés.";};
+  const updateCampaignEstimate=()=>{const amount=Math.max(0,Math.floor(Number(budgetInput.value)||0));if(estimate){const views=Math.floor(amount/2);estimate.textContent=amount>=1000?"Estimation indicative : "+money(amount)+" peut financer jusqu’à "+views.toLocaleString("fr-FR")+" vues validées à 2 FCFA, hors frais additionnels liés aux clics WhatsApp qualifiés. Le volume réel peut donc être inférieur.":"Saisissez un budget d’au moins 1 000 FCFA pour afficher une estimation.";}};
   budgetInput?.addEventListener("input",updateCampaignEstimate);durationInput?.addEventListener("change",()=>{budgetInput.min="1000";updateCampaignEstimate()});updateCampaignEstimate();
   $("#campaignCreateForm").onsubmit=async e=>{
    e.preventDefault();const form=e.currentTarget,f=new FormData(form),button=$("#campaignCreateSubmit"),msg=$("#campaignCreateMessage");button.disabled=true;msg.textContent="Enregistrement de la campagne…";
    try{
     const budget=Number(f.get("budget")),duration=Number(f.get("duration_days"));
-    if(!Number.isInteger(budget)||budget<1000)throw new Error("Le budget minimum est de 1 000 FCFA, quelle que soit la durée choisie.");
+    if(!Number.isSafeInteger(budget)||budget<1000)throw new Error("Le montant doit être un nombre entier d’au moins 1 000 FCFA. Tous les montants personnalisés sont acceptés.");
     const platforms=Array.from(form.querySelectorAll('input[name="platforms"]:checked')).map(o=>o.value);
     if(!platforms.length)throw new Error("Choisis au moins une plateforme.");
     let mediaPath=null;const file=f.get("media_file");
@@ -198,7 +188,7 @@ async function renderAdvertiser(v,root){
      const safe=file.name.replace(/[^a-z0-9._-]/gi,"_");mediaPath=state.user.id+"/campaigns/"+Date.now()+"-"+safe;
      if(mediaType.startsWith("video/")){
       msg.textContent="Préparation du transfert vidéo…";
-      await uploadCampaignVideoTus(file,mediaPath,mediaType,percent=>{msg.textContent="Téléversement de la vidéo : "+percent+" %";});
+      await uploadCampaignMedia(file,mediaPath,mediaType,percent=>{msg.textContent="Téléversement de la vidéo : "+percent+" %";});
       msg.textContent="Vidéo envoyée. Enregistrement de la campagne…";
      }else{
       msg.textContent="Téléversement de l’image en cours…";
