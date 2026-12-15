@@ -583,3 +583,29 @@ th{font-size:12px;font-weight:700}
  .stat strong{font-size:20px}
  .nav-label{font-size:10px}
 }
+
+
+/* Correctif mobile : navigation inférieure lisible, sans chevauchement */
+@media(max-width:760px){
+ body:has(#appView:not(.hidden)) .sidebar nav{
+  display:flex;flex-wrap:nowrap;gap:5px;overflow-x:auto;overflow-y:hidden;
+  width:100%;max-width:100%;padding:8px 6px 5px;scrollbar-width:thin;
+  -webkit-overflow-scrolling:touch;
+ }
+ body:has(#appView:not(.hidden)) .nav-item{
+  flex:0 0 82px;min-width:82px;max-width:82px;width:82px;
+  min-height:68px;padding:7px 4px;gap:5px;white-space:normal;
+ }
+ body:has(#appView:not(.hidden)) .nav-label{
+  display:block;width:100%;font-size:11px;line-height:1.18;
+  font-weight:700;white-space:normal;overflow-wrap:anywhere;
+  text-align:center;
+ }
+ body:has(#appView:not(.hidden)) .nav-icon{font-size:21px;line-height:1}
+}
+@media(max-width:380px){
+ body:has(#appView:not(.hidden)) .nav-item{
+  flex-basis:76px;min-width:76px;max-width:76px;width:76px;
+ }
+ body:has(#appView:not(.hidden)) .nav-label{font-size:10.5px}
+}
