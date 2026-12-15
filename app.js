@@ -73,95 +73,71 @@ async function render(){
 }
 async function renderAdvertiser(v,root){
  const uid=state.user.id;
- if(v==="overview"||v==="campaigns"||v==="reports"){
-  const {data,error}=await state.client.from("campaigns").select("*").eq("advertiser_id",uid).order("created_at",{ascending:false});if(error)throw error;state.campaigns=data||[];
-  if(v==="overview"){
-setHead("Tableau de bord");
-const valid=state.campaigns.filter(x=>!["pending_payment","rejected"].includes(x.status));
-const active=state.campaigns.filter(x=>x.status==="active").length;
-const deposited=valid.reduce((n,c)=>n+Number(c.budget||0),0);
-const reserve=valid.reduce((n,c)=>n+Number(c.publisher_envelope??Number(c.budget||0)*0.5),0);
-const spent=valid.reduce((n,c)=>n+Number(c.publisher_spent||0),0);
-const remaining=Math.max(0,reserve-spent);
-const ids=state.campaigns.map(c=>c.id);let clicks=[],views=0;
-if(ids.length){const mr=await state.client.from("missions").select("id").in("campaign_id",ids);if(mr.error)throw mr.error;const mids=(mr.data||[]).map(m=>m.id);if(mids.length){const [cr,pr]=await Promise.all([state.client.from("tracking_clicks").select("clicked_at,clicked_on").in("mission_id",mids),state.client.from("proofs").select("views_approved").in("mission_id",mids).eq("status","validated")]);if(cr.error)throw cr.error;if(pr.error)throw pr.error;clicks=cr.data||[];views=(pr.data||[]).reduce((n,p)=>n+Number(p.views_approved||0),0)}}
-const days=Array.from({length:7},(_,i)=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-(6-i));const key=d.toISOString().slice(0,10);return {key,label:["Dim","Lun","Mar","Mer","Jeu","Ven","Sam","Dim"][d.getDay()],count:clicks.filter(x=>(x.clicked_on||String(x.clicked_at||"").slice(0,10))===key).length}});
-const max=Math.max(1,...days.map(d=>d.count));
-const cards=state.campaigns.slice(0,4).map(c=>'<article class="ad-campaign-row"><div class="ad-campaign-icon">▣</div><div class="ad-campaign-info"><b>'+esc(c.name)+'</b><small>'+Number(c.duration_days||0)+' jours · '+statusPill(c.status)+'</small><div class="ad-progress"><span style="width:'+Math.min(100,Math.round(Number(c.publisher_spent||0)/Math.max(1,Number(c.publisher_envelope??Number(c.budget||0)*0.5))*100))+'%"></span></div></div><strong>'+money(c.budget)+'</strong></article>').join("");
-root.innerHTML='<section class="ad-hero-card"><div class="ad-hero-top"><span>Budget publicitaire engagé</span><span>●</span></div><strong class="ad-hero-total">'+money(deposited)+'</strong><div class="ad-hero-bottom"><div><small>Réserve diffuseurs (50 %)</small><b>'+money(reserve)+'</b></div><div><small>Consommé</small><b>'+money(spent)+'</b></div></div><div class="ad-hero-remaining">Solde de diffusion restant <b>'+money(remaining)+'</b></div></section><div class="ad-quick-stats"><div class="ad-mini-stat"><span>Campagnes actives</span><b>'+active+'</b></div><div class="ad-mini-stat"><span>Vues validées</span><b>'+views.toLocaleString("fr-FR")+'</b></div><div class="ad-mini-stat"><span>Clics suivis</span><b>'+clicks.length.toLocaleString("fr-FR")+'</b></div></div><section class="ad-section-card"><div class="ad-section-heading"><h3>Activité des 7 derniers jours</h3><span>Clics suivis</span></div><div class="ad-chart">'+days.map(d=>'<div class="ad-chart-col"><b>'+d.count+'</b><span style="height:'+Math.max(5,Math.round(d.count/max*100))+'%"></span><small>'+d.label+'</small></div>').join("")+'</div></section><section class="ad-section-card"><div class="ad-section-heading"><h3>Campagnes récentes</h3><button class="ad-text-button" id="adSeeCampaigns">Tout voir</button></div>'+(cards||'<div class="empty">Aucune campagne enregistrée.</div>')+'</section><button class="ad-create-button" id="adCreateCampaign">＋ Créer une campagne</button>';
-$("#adSeeCampaigns")?.addEventListener("click",()=>{state.view="campaigns";buildNav();render()});
-$("#adCreateCampaign")?.addEventListener("click",()=>{state.view="newcampaign";buildNav();render()});
-}
-  else if(v==="campaigns"){setHead("Mes campagnes");const pending=state.campaigns.filter(c=>!["active","completed","rejected"].includes(c.status));root.innerHTML=panel("Historique des campagnes",campaignTable(state.campaigns),'<button class="btn primary btn-small" id="goNew">Nouvelle campagne</button>')+(pending.length?panel("Demander le lancement d’une campagne",pending.map(c=>'<div class="launch-request-row"><div><b>'+esc(c.name)+'</b><small>'+money(c.budget)+' · '+esc(c.status)+'</small></div><button class="btn ghost btn-small" data-launch-contact="'+c.id+'">Demander le lancement</button></div>').join("")):"");$("#goNew").onclick=()=>{state.view="newcampaign";buildNav();render()};root.querySelectorAll("[data-launch-contact]").forEach(b=>b.onclick=async()=>{const c=state.campaigns.find(x=>x.id===b.dataset.launchContact);const {data:payment,error:paymentError}=await state.client.from("payments").select("id,status").eq("campaign_id",c.id).order("created_at",{ascending:false}).limit(1).maybeSingle();if(paymentError){toast(paymentError.message);return}if(!payment||!["submitted","confirmed"].includes(payment.status)){toast("Transmets d’abord ta preuve de paiement dans la rubrique Paiements.");return}const {error}=await state.client.from("campaigns").update({status:"pending_review"}).eq("id",c.id).eq("advertiser_id",state.user.id);if(error){toast(error.message);return}const msg="Bonjour JDN ADMAX, je demande le lancement de ma campagne.\\nCampagne : "+(c.name||"")+"\\nBudget : "+c.budget+" FCFA\\nE-mail : "+(state.user.email||"")+"\\nMerci de vérifier mon paiement et d’approuver le lancement.";window.open("https://wa.me/242056249704?text="+encodeURIComponent(msg),"_blank","noopener");toast("Demande de lancement envoyée à l’administration.");render()})}
-  else {
-   setHead("Statistiques des campagnes");
-   const ids=state.campaigns.map(c=>c.id);
-   let missions=[],proofs=[],clicks=[];
-   if(ids.length){
-    const mr=await state.client.from("missions").select("id,campaign_id,publisher_id").in("campaign_id",ids);
-    if(mr.error)throw mr.error;
-    missions=mr.data||[];
-    const mids=missions.map(m=>m.id);
-    if(mids.length){
-     const [pr,cl]=await Promise.all([
-      state.client.from("proofs").select("id,mission_id,views_claimed,views_approved,clicks_claimed,clicks_approved,status,review_note,proof_url,created_at,reward_amount").in("mission_id",mids).order("created_at",{ascending:false}),
-      state.client.from("tracking_clicks").select("mission_id,visitor_hash,clicked_at,clicked_on,rewarded_at").in("mission_id",mids).order("clicked_at",{ascending:false})
-     ]);
-     if(pr.error)throw pr.error;if(cl.error)throw cl.error;
-     proofs=pr.data||[];clicks=cl.data||[];
-    }
+ const {data,error}=await state.client.from("campaigns").select("*").eq("advertiser_id",uid).order("created_at",{ascending:false});
+ if(error)throw error;
+ state.campaigns=data||[];
+ if(v==="overview"){
+  setHead("Tableau de bord");
+  const valid=state.campaigns.filter(c=>!["pending_payment","rejected"].includes(c.status));
+  const active=valid.filter(c=>c.status==="active").length;
+  const deposited=valid.reduce((n,c)=>n+Number(c.budget||0),0);
+  const reserve=valid.reduce((n,c)=>n+Number(c.publisher_envelope??Number(c.budget||0)*0.5),0);
+  const spent=valid.reduce((n,c)=>n+Number(c.publisher_spent||0),0);
+  const ids=state.campaigns.map(c=>c.id);
+  let views=0,clicks=0;
+  if(ids.length){
+   const mr=await state.client.from("missions").select("id").in("campaign_id",ids);
+   if(mr.error)throw mr.error;
+   const mids=(mr.data||[]).map(m=>m.id);
+   if(mids.length){
+    const [cr,pr]=await Promise.all([
+     state.client.from("tracking_clicks").select("id").in("mission_id",mids),
+     state.client.from("proofs").select("views_approved").in("mission_id",mids).eq("status","validated")
+    ]);
+    if(cr.error)throw cr.error;
+    if(pr.error)throw pr.error;
+    clicks=(cr.data||[]).length;
+    views=(pr.data||[]).reduce((n,p)=>n+Number(p.views_approved||0),0);
    }
-   const proofRows=await Promise.all(proofs.map(async p=>{
-    let url=p.proof_url||"";
-    if(url && !url.startsWith("http://") && !url.startsWith("https://")){
-     const {data,error}=await state.client.storage.from("jdnexia-proofs").createSignedUrl(url,3600);
-     if(!error)url=data?.signedUrl||"";
-    }
-    return {...p,display_url:url};
-   }));
-   const rows=state.campaigns.map(c=>{
-    const ms=missions.filter(m=>m.campaign_id===c.id),mids=ms.map(m=>m.id);
-    const ps=proofRows.filter(p=>mids.includes(p.mission_id));
-    const cs=clicks.filter(x=>mids.includes(x.mission_id));
-    const approved=ps.filter(p=>p.status==="validated");
-    const rejected=ps.filter(p=>p.status==="rejected");
-    const uniqueClicks=new Set(cs.map(x=>x.visitor_hash)).size;
-    const paidClicks=cs.filter(x=>!!x.rewarded_at).length;
-    const days={};
-    cs.forEach(x=>{const day=x.clicked_on||String(x.clicked_at||"").slice(0,10)||"Date inconnue";days[day]=(days[day]||0)+1});
-    const daily=Object.entries(days).sort((a,b)=>b[0].localeCompare(a[0])).slice(0,7);
-    const end=c.ends_at?new Date(c.ends_at):null,expired=end&&end.getTime()<=Date.now();
-    const status=expired&&c.status==="active"?"Terminée":(c.status==="active"?"En cours":(c.status==="pending_payment"?"En attente du paiement":c.status));
-    return {c,ps,approved,rejected,views:approved.reduce((n,p)=>n+Number(p.views_approved||0),0),clicks:cs.length,uniqueClicks,paidClicks,publishers:new Set(ms.map(m=>m.publisher_id)).size,daily,status};
-   });
-   root.innerHTML=panel("Résultats de vos campagnes",rows.length?'<div class="campaign-report-grid">'+rows.map(x=>{
-    const proofHtml=x.ps.length?'<div class="report-proof-list">'+x.ps.map(p=>'<div class="report-proof-row"><div><b>'+esc(p.status==="validated"?"Validée":p.status==="rejected"?"Refusée":"En attente")+'</b><small>'+new Date(p.created_at).toLocaleString("fr-FR")+' · '+Number(p.views_approved||0)+' vue(s) validée(s) · '+money(p.reward_amount||0)+'</small>'+(p.review_note?'<small>Note : '+esc(p.review_note)+'</small>':"")+'</div>'+(p.display_url?'<a class="btn ghost btn-small" href="'+esc(p.display_url)+'" target="_blank" rel="noopener">Voir la capture</a>':'<span class="hint">Capture indisponible</span>')+'</div>').join("")+'</div>':'<div class="empty">Aucune preuve soumise pour cette campagne.</div>';
-    const dailyHtml=x.daily.length?'<div class="report-daily-table"><table><thead><tr><th>Jour</th><th>Clics</th></tr></thead><tbody>'+x.daily.map(d=>'<tr><td>'+esc(d[0])+'</td><td>'+d[1]+'</td></tr>').join("")+'</tbody></table></div>':'<p class="hint">Aucun clic enregistré.</p>';
-    return '<article class="campaign-report"><div class="campaign-report-head"><div><h4>'+esc(x.c.name)+'</h4><span class="pill '+(x.status==="En cours"?"good":x.status==="Terminée"?"bad":"wait")+'">'+esc(x.status)+'</span></div><b>'+money(x.c.budget)+'</b></div><div class="campaign-report-stats"><div><small>Vues validées</small><strong>'+x.views.toLocaleString("fr-FR")+'</strong></div><div><small>Clics WhatsApp suivis</small><strong>'+x.clicks.toLocaleString("fr-FR")+'</strong></div><div><small>Visiteurs uniques cliquants</small><strong>'+x.uniqueClicks.toLocaleString("fr-FR")+'</strong></div><div><small>Captures validées</small><strong>'+x.approved.length+'</strong></div><div><small>Captures refusées</small><strong>'+x.rejected.length+'</strong></div><div><small>Bonus clics payés</small><strong>'+x.paidClicks+'</strong></div></div><div class="campaign-report-dates"><span>Début : <b>'+(x.c.starts_at?new Date(x.c.starts_at).toLocaleString("fr-FR"):"Après validation du paiement")+'</b></span><span>Fin prévue : <b>'+(x.c.ends_at?new Date(x.c.ends_at).toLocaleString("fr-FR"):"En attente d’activation")+'</b></span><span>Durée : <b>'+Number(x.c.duration_days||0)+' j '+Number(x.c.duration_hours||0)+' h</b></span><span>Diffuseurs participants : <b>'+x.publishers+'</b></span></div><details class="report-details"><summary>Voir les clics par jour</summary>'+dailyHtml+'</details><details class="report-details"><summary>Voir les captures et leur validation ('+x.ps.length+')</summary>'+proofHtml+'</details></article>';
-   }).join("")+'</div>':'<div class="empty">Aucune campagne enregistrée.</div>')+'<p class="hint report-disclaimer">Les clics sont les ouvertures qualifiées des liens suivis. Un clic WhatsApp ne confirme pas que le visiteur a envoyé un message. Les captures et les vues affichées dépendent de la validation de JDN ADMAX.</p>';
   }
+  root.innerHTML='<div class="dashboard-grid">'+stat("Campagnes actives",active)+stat("Budget engagé",money(deposited))+stat("Réserve diffuseurs",money(reserve))+stat("Budget consommé",money(spent))+stat("Vues validées",views.toLocaleString("fr-FR"))+stat("Clics suivis",clicks.toLocaleString("fr-FR"))+'</div>'+panel("Campagnes récentes",campaignTable(state.campaigns.slice(0,5)))+'<button class="btn primary" id="adCreateCampaign">Créer une campagne</button>';
+  $("#adCreateCampaign")?.addEventListener("click",()=>{state.view="newcampaign";buildNav();render()});
+ }else if(v==="campaigns"){
+  setHead("Mes campagnes");
+  root.innerHTML=panel("Historique des campagnes",campaignTable(state.campaigns),'<button class="btn primary btn-small" id="goNew">Nouvelle campagne</button>');
+  $("#goNew")?.addEventListener("click",()=>{state.view="newcampaign";buildNav();render()});
+ }else if(v==="reports"){
+  setHead("Statistiques des campagnes");
+  const ids=state.campaigns.map(c=>c.id);
+  let missions=[],proofs=[],clicks=[];
+  if(ids.length){
+   const mr=await state.client.from("missions").select("id,campaign_id,publisher_id").in("campaign_id",ids);
+   if(mr.error)throw mr.error;
+   missions=mr.data||[];
+   const mids=missions.map(m=>m.id);
+   if(mids.length){
+    const [pr,cl]=await Promise.all([
+     state.client.from("proofs").select("id,mission_id,views_approved,status,created_at,reward_amount,review_note,proof_url").in("mission_id",mids).order("created_at",{ascending:false}),
+     state.client.from("tracking_clicks").select("mission_id,visitor_hash,clicked_at,clicked_on,rewarded_at").in("mission_id",mids).order("clicked_at",{ascending:false})
+    ]);
+    if(pr.error)throw pr.error;
+    if(cl.error)throw cl.error;
+    proofs=pr.data||[];
+    clicks=cl.data||[];
+   }
+  }
+  const cards=state.campaigns.map(c=>{
+   const ms=missions.filter(m=>m.campaign_id===c.id),mids=ms.map(m=>m.id);
+   const ps=proofs.filter(p=>mids.includes(p.mission_id));
+   const cs=clicks.filter(x=>mids.includes(x.mission_id));
+   const approved=ps.filter(p=>p.status==="validated");
+   const totalViews=approved.reduce((n,p)=>n+Number(p.views_approved||0),0);
+   const unique=new Set(cs.map(x=>x.visitor_hash).filter(Boolean)).size;
+   return '<article class="panel"><h3>'+esc(c.name)+'</h3><div class="dashboard-grid">'+stat("Vues validées",totalViews)+stat("Clics suivis",cs.length)+stat("Visiteurs uniques",unique)+stat("Preuves validées",approved.length)+'</div><p class="hint">Début : '+(c.starts_at?new Date(c.starts_at).toLocaleDateString("fr-FR"):"En attente")+' · Fin : '+(c.ends_at?new Date(c.ends_at).toLocaleDateString("fr-FR"):"—")+'</p></article>';
+  }).join("");
+  root.innerHTML=panel("Résultats de vos campagnes",cards||'<div class="empty">Aucune campagne enregistrée.</div>');
+ }
 }
-function campaignTable(rows){
- if(!rows.length)return '<div class="empty">Aucune campagne enregistrée.</div>';
- return '<div class="table-wrap"><table><thead><tr><th>Campagne</th><th>Budget</th><th>Consommé</th><th>Solde restant</th><th>Durée</th><th>Fin prévue</th><th>Statut</th></tr></thead><tbody>'+rows.map(c=>{
-  const spent=Number(c.publisher_spent||0),left=["pending_payment","rejected"].includes(c.status)?0:Math.max(0,Number(c.publisher_envelope??(Number(c.budget||0)*0.5))-spent),end=c.ends_at?new Date(c.ends_at):null,expired=end&&end.getTime()<=Date.now(),status=expired&&c.status==="active"?"Terminée":c.status;
-  return '<tr><td>'+esc(c.name)+'</td><td>'+money(c.budget)+'</td><td>'+money(spent)+'</td><td><b>'+money(left)+'</b></td><td>'+Number(c.duration_days||0)+' j '+Number(c.duration_hours||0)+' h</td><td>'+(end?end.toLocaleString("fr-FR"):"Après activation")+'</td><td>'+statusPill(status==="Terminée"?"completed":status)+'</td></tr>';
- }).join('')+'</tbody></table></div>';
-}
-function paymentTable(rows){if(!rows.length)return '<div class="empty">Aucun paiement enregistré.</div>';return `<div class="table-wrap"><table><thead><tr><th>Campagne</th><th>Montant</th><th>Moyen</th><th>Statut</th></tr></thead><tbody>${rows.map(p=>`<tr><td>${esc(p.campaigns?.name||p.campaign_id)}</td><td>${money(p.amount)}</td><td>${esc(p.method)}</td><td>${statusPill(p.status)}</td></tr>`).join("")}</tbody></table></div>`}
-async function createCampaign(e){
- e.preventDefault();const form=e.currentTarget,f=new FormData(form),budget=Number(f.get("budget")),days=Number(f.get("duration_days")||0),hours=Number(f.get("duration_hours")||0);
- const totalDays=days+hours/24,minimumBudget=totalDays<=7?1000:totalDays<=15?2000:4000;
- if(days<1||totalDays>30){toast("La durée doit être comprise entre 1 et 30 jours.");return}
- if(budget<minimumBudget){toast("Pour "+(days||0)+" jour(s) et "+hours+" heure(s), le budget minimum est de "+minimumBudget.toLocaleString("fr-FR")+" FCFA.");return}
- const platforms=[...form.elements.platforms.selectedOptions].map(o=>o.value);if(!platforms.length){toast("Choisis au moins une plateforme.");return}
- const creativeType=f.get("creative_type"),file=f.get("media_file");let mediaUrl=(f.get("media_url")||"").trim();
- if(["image","video","mixed"].includes(creativeType)&&!file?.size&&!mediaUrl){toast("Ajoute une image ou un lien média.");return}
- if(file?.size){if(file.size>52428800){toast("Le média doit faire 50 Mo maximum.");return}if(!["image/jpeg","image/png","image/webp","video/mp4","video/webm"].includes(file.type)){toast("Formats acceptés : JPG, PNG, WEBP, MP4 ou WEBM.");return}const ext=file.name.split(".").pop().toLowerCase().replace(/[^a-z0-9]/g,"");const path=state.user.id+"/advertiser-media/"+Date.now()+"-"+Math.random().toString(36).slice(2)+"."+ext;const {error:uploadError}=await state.client.storage.from("jdnexia-proofs").upload(path,file,{upsert:false,contentType:file.type});if(uploadError)throw uploadError;mediaUrl=path}
- const row={advertiser_id:state.user.id,name:f.get("name"),budget,platforms,objective:f.get("objective"),duration_days:days,duration_hours:hours,region:f.get("region"),target_city:f.get("target_city")||null,target_interests:(f.get("target_interests")||"").split(",").map(x=>x.trim().toLowerCase()).filter(Boolean),destination_url:f.get("destination_url"),description:"[FORMAT:"+creativeType+"]\n"+f.get("description"),media_url:mediaUrl||null,status:"pending_payment"};
- const {error}=await state.client.from("campaigns").insert(row);if(error)throw error;try{sessionStorage.removeItem("jdn-admax-campaign-draft");sessionStorage.setItem("jdn-admax-view","campaigns")}catch(_){}toast("Campagne enregistrée. Elle attend maintenant son paiement.");state.view="campaigns";buildNav();render()
-}
-async function submitPayment(e){e.preventDefault();const f=new FormData(e.target);const {data:camp,error:ce}=await state.client.from("campaigns").select("id,budget").eq("id",f.get("campaign_id")).single();if(ce)throw ce;const {error}=await state.client.from("payments").insert({campaign_id:camp.id,advertiser_id:state.user.id,amount:camp.budget,method:f.get("method"),transaction_reference:f.get("transaction_reference"),proof_url:f.get("proof_url")||null,status:"submitted"});if(error)throw error;toast("Preuve de paiement transmise pour vérification.");render()}
 async function renderPublisher(v,root){
  if(v==="overview"||v==="missions"){const {data,error}=await state.client.from("missions").select("*,campaigns(name,platforms,description,destination_url,media_url)").eq("publisher_id",state.user.id).order("created_at",{ascending:false});if(error)throw error;state.missions=data||[];for(const mission of state.missions){const media=mission.campaigns?.media_url;if(media){if(/^https?:/i.test(media))mission.campaigns.media_href=media;else{const {data:signed}=await state.client.storage.from("jdnexia-proofs").createSignedUrl(media,3600);mission.campaigns.media_href=signed?.signedUrl||""}}}if(v==="overview"){
 const open=state.missions.filter(m=>["assigned","in_progress"].includes(m.status)).length;
