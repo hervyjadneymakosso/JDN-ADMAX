@@ -495,3 +495,91 @@ input,select,textarea{min-height:44px;border-radius:11px}
  .pub-quick-stats>div{padding:11px 8px;border-radius:12px}
  .pub-quick-stats b{font-size:17px}
 }
+
+
+/* JDN ADMAX — charte typographique lisible, inspirée des interfaces Facebook */
+:root{font-family:Arial,Helvetica,sans-serif;font-size:16px}
+html,body,button,input,select,textarea{font-family:Arial,Helvetica,sans-serif}
+body{font-size:16px;line-height:1.5}
+p{font-size:15px;line-height:1.6}
+h1{font-size:28px;line-height:1.2}
+h2{font-size:23px;line-height:1.25}
+h3,.panel h3,.ad-section-heading h3,.pub-section-heading h3{font-size:18px;line-height:1.35}
+small,.hint,.message,.eyebrow{font-size:13px;line-height:1.5}
+label{font-size:14px;line-height:1.45;font-weight:600}
+input,select,textarea{font-size:15px}
+.btn{font-size:14px;font-weight:700;min-height:44px}
+.btn-small{font-size:13px;min-height:39px}
+.stat small{font-size:13px;line-height:1.4}
+.stat strong{font-size:23px;line-height:1.25}
+th,td{font-size:13px;line-height:1.45}
+th{font-size:12px;font-weight:700}
+.pill{font-size:12px;padding:5px 9px}
+.nav-label{font-size:12px}
+.workspace-head .eyebrow{font-size:12px;letter-spacing:1px}
+.workspace-head h1{font-size:27px}
+.ad-hero-top{font-size:14px}
+.ad-hero-bottom small,.ad-hero-remaining{font-size:12px}
+.ad-hero-bottom b,.ad-hero-remaining b{font-size:15px}
+.ad-mini-stat span,.pub-quick-stats small{font-size:12px}
+.ad-mini-stat b,.pub-quick-stats b{font-size:21px}
+.ad-section-heading h3,.pub-section-heading h3{font-size:18px}
+.ad-section-heading>span{font-size:12px}
+.ad-campaign-info>b,.ad-campaign-info b{font-size:14px}
+.ad-campaign-info small{font-size:12px}
+.ad-campaign-row>strong{font-size:13px}
+.ad-text-button{font-size:13px}
+.ad-create-button{font-size:15px}
+.pub-welcome small,.pub-highlight-card small{font-size:11px}
+.pub-welcome h2{font-size:23px}
+.pub-welcome p{font-size:14px;line-height:1.5}
+.pub-earnings-heading{font-size:14px}
+.pub-earnings-bottom small{font-size:12px}
+.pub-earnings-bottom b{font-size:15px}
+.pub-platform{font-size:12px}
+.pub-mission-card h4{font-size:15px}
+.pub-mission-card p{font-size:13px;line-height:1.55}
+.pub-mission-bottom{font-size:12px}
+.pub-highlight-card h3{font-size:16px}
+.pub-highlight-card p{font-size:13px}
+@media(max-width:760px){
+ body{font-size:16px}
+ .header-right .btn{font-size:12px;min-height:39px}
+ .workspace-head .eyebrow{font-size:11px}
+ .workspace-head h1{font-size:25px}
+ .nav-label{font-size:10.5px;line-height:1.2}
+ .stat{padding:14px 12px;min-height:96px}
+ .stat small{font-size:12px;line-height:1.4}
+ .stat strong{font-size:22px;line-height:1.25}
+ .panel{padding:17px 14px}
+ .panel h3,.ad-section-heading h3,.pub-section-heading h3{font-size:18px}
+ p{font-size:15px;line-height:1.6}
+ label{font-size:14px}
+ input,select,textarea{font-size:16px;min-height:49px}
+ .btn{font-size:14px;min-height:46px}
+ .btn-small{font-size:12px;min-height:40px}
+ th,td{font-size:12px;padding:11px 10px}
+ th{font-size:12px}
+ .hint,.message,small{font-size:12px;line-height:1.55}
+ .pill{font-size:11px}
+ .ad-hero-top{font-size:13px}
+ .ad-hero-bottom small,.ad-hero-remaining{font-size:12px}
+ .ad-hero-bottom b{font-size:15px}
+ .ad-mini-stat span,.pub-quick-stats small{font-size:11px}
+ .ad-mini-stat b,.pub-quick-stats b{font-size:19px}
+ .ad-campaign-info>b,.ad-campaign-info b{font-size:13px}
+ .ad-campaign-info small{font-size:11px}
+ .pub-welcome h2{font-size:22px}
+ .pub-welcome p{font-size:14px}
+ .pub-earnings-heading{font-size:13px}
+ .pub-earnings-bottom small{font-size:11px}
+ .pub-earnings-bottom b{font-size:14px}
+ .pub-mission-card h4{font-size:15px}
+ .pub-mission-card p{font-size:13px}
+ .pub-mission-bottom{font-size:11px}
+}
+@media(max-width:380px){
+ .workspace-head h1{font-size:23px}
+ .stat strong{font-size:20px}
+ .nav-label{font-size:10px}
+}
