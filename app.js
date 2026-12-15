@@ -79,6 +79,7 @@ async function render(){
   else if(role==="publisher") await renderPublisher(v,root);
   else if(role==="admin") await renderAdmin(v,root);
   else root.innerHTML='<div class="panel">Rôle non reconnu.</div>';
+  if(v==="overview"&&!root.querySelector("#pushStatus")){root.insertAdjacentHTML("beforeend",pushSettingsPanel());bindPushSettings(root);}
  }catch(e){root.innerHTML=`<div class="panel"><b>Impossible de charger cette section.</b><p class="hint">${esc(e.message||e)}</p></div>`}
 }
 async function renderAdvertiser(v,root){
