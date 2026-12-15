@@ -2,18 +2,18 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#0756d8"><title>Publicité — JDNEXIA</title>
+<meta name="theme-color" content="#0756d8"><title>Publicité — JDN ADMAX</title>
 <link rel="stylesheet" href="styles.css"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body class="track-body">
 <main class="track-card">
-  <img src="logo-jdn-admax.png" alt="JDNEXIA" class="track-logo">
+  <img src="logo-jdn-admax.png" alt="JDN ADMAX" class="track-logo">
   <span class="eyebrow">LIEN PUBLICITAIRE SÉCURISÉ</span>
   <h1 id="trackTitle">Ouverture de la publicité</h1>
   <p id="trackText">Merci de patienter quelques secondes. Le lien sera disponible juste après.</p>
   <div class="track-count" id="trackCount">5</div>
   <button class="btn primary full" id="continueBtn" disabled>Continuer vers la publicité</button>
-  <p class="hint">Le clic est comptabilisé une seule fois par visiteur, par mission et par jour, après le délai de qualification. Aucun nom de visiteur WhatsApp n'est transmis à JDNEXIA.</p>
+  <p class="hint">Le clic est comptabilisé une seule fois par visiteur, par mission et par jour, après le délai de qualification. Aucun nom de visiteur WhatsApp n'est transmis à JDN ADMAX.</p>
   <p id="trackError" class="message"></p>
 </main>
 <script src="config.js"></script>
@@ -23,7 +23,7 @@
  const token=new URLSearchParams(location.search).get("t");
  const btn=$("#continueBtn"),count=$("#trackCount"),title=$("#trackTitle"),message=$("#trackText"),error=$("#trackError");
  if(!token){title.textContent="Lien invalide";message.textContent="Ce lien publicitaire est incomplet.";count.textContent="—";return}
- if(!window.JDN_CONFIG?.SUPABASE_URL||!window.JDN_CONFIG?.SUPABASE_ANON_KEY){title.textContent="Service indisponible";message.textContent="La configuration de JDNEXIA est incomplète.";return}
+ if(!window.JDN_CONFIG?.SUPABASE_URL||!window.JDN_CONFIG?.SUPABASE_ANON_KEY){title.textContent="Service indisponible";message.textContent="La configuration de JDN ADMAX est incomplète.";return}
  const client=window.supabase.createClient(JDN_CONFIG.SUPABASE_URL,JDN_CONFIG.SUPABASE_ANON_KEY);
  let seconds=5;
  const timer=setInterval(()=>{seconds--;count.textContent=String(Math.max(seconds,0));if(seconds<=0){clearInterval(timer);btn.disabled=false;message.textContent="Tu peux maintenant continuer vers l'annonce.";title.textContent="Prêt à découvrir l'annonce";}},1000);
