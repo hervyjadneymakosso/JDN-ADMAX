@@ -38,7 +38,6 @@ function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&l
 function statusPill(s){const map={pending:"En attente",pending_payment:"Paiement attendu",pending_review:"Lancement à valider",payment_review:"Paiement à vérifier",active:"Active",approved:"Approuvée",rejected:"Refusée",completed:"Terminée",submitted:"Preuve reçue",validated:"Validée",available:"Disponible",paid:"Payé",processing:"En traitement",payment_review:"Paiement à vérifier",pending_review:"En attente de validation",assigned:"Attribuée",in_progress:"En cours"};const cls=["validated","approved","active","paid"].includes(s)?"good":["rejected"].includes(s)?"bad":"wait";return `<span class="pill ${cls}">${map[s]||esc(s||"—")}</span>`}
 function configured(){const c=window.JDN_CONFIG||{};return c.SUPABASE_URL?.startsWith("https://")&&!c.SUPABASE_URL.includes("TON-PROJET")&&c.SUPABASE_ANON_KEY&&!c.SUPABASE_ANON_KEY.includes("COLLE_ICI")}
 async function init(){
- setupFirstVisitInstallPrompt();
  const intro=$("#introSplash");if(intro){let introClosed=false;const closeIntro=()=>{if(introClosed)return;introClosed=true;intro.remove()};intro.addEventListener("animationend",e=>{if(e.animationName==="introExit")closeIntro()});window.setTimeout(closeIntro,5200)}
  $("#year").textContent=new Date().getFullYear();
  if(!configured()||!window.supabase){$("#connectionState").textContent="Supabase à configurer";return}
