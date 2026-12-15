@@ -23,6 +23,25 @@ async function bindPushSettings(root){
  disable.onclick=async()=>{disable.disabled=true;try{const reg=await navigator.serviceWorker.getRegistration("/");const sub=await reg?.pushManager.getSubscription();if(sub){const endpoint=sub.endpoint;await sub.unsubscribe();const {error}=await state.client.from("push_subscriptions").delete().eq("user_id",state.user.id).eq("endpoint",endpoint);if(error)throw error}status.textContent="Notifications désactivées sur cet appareil.";enable.disabled=false;toast("Notifications désactivées.")}catch(e){status.textContent=e.message||"Désactivation impossible."}finally{disable.disabled=false}};
 }
 
+async function uploadCampaignVideoTus(file,path,contentType,onProgress){
+ const {data:{session},error:sessionError}=await state.client.auth.getSession();
+ if(sessionError)throw sessionError;
+ if(!session?.access_token)throw new Error("Session expirée. Reconnecte-toi puis recommence.");
+ if(!window.tus?.Upload)throw new Error("Le module de transfert vidéo n’a pas chargé. Actualise la page et réessaie.");
+ const projectRef=new URL(JDN_CONFIG.SUPABASE_URL).hostname.split(".")[0];
+ const upload=new tus.Upload(file,{
+  endpoint:"https://"+projectRef+".storage.supabase.co/storage/v1/upload/resumable",
+  retryDelays:[0,3000,5000,10000,20000],
+  headers:{authorization:"Bearer "+session.access_token,apikey:JDN_CONFIG.SUPABASE_ANON_KEY},
+  uploadDataDuringCreation:true,removeFingerprintOnSuccess:true,chunkSize:6*1024*1024,
+  metadata:{bucketName:"jdnexia-proofs",objectName:path,contentType,cacheControl:"3600",metadata:JSON.stringify({source:"advertiser_campaign"})},
+  onError:error=>{},
+  onProgress:(uploaded,total)=>onProgress?.(Math.min(100,Math.round(uploaded/total*100))),
+ });
+ const previous=await upload.findPreviousUploads();
+ if(previous.length)upload.resumeFromPreviousUpload(previous[0]);
+ await new Promise((resolve,reject)=>{upload.options.onError=reject;upload.options.onSuccess=resolve;upload.start()});
+}
 function money(v){return new Intl.NumberFormat("fr-FR").format(Number(v||0))+" FCFA"}
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function statusPill(s){const map={pending:"En attente",pending_payment:"Paiement attendu",pending_review:"Lancement à valider",payment_review:"Paiement à vérifier",active:"Active",approved:"Approuvée",rejected:"Refusée",completed:"Terminée",submitted:"Preuve reçue",validated:"Validée",available:"Disponible",paid:"Payé",processing:"En traitement",payment_review:"Paiement à vérifier",pending_review:"En attente de validation",assigned:"Attribuée",in_progress:"En cours"};const cls=["validated","approved","active","paid"].includes(s)?"good":["rejected"].includes(s)?"bad":"wait";return `<span class="pill ${cls}">${map[s]||esc(s||"—")}</span>`}
@@ -148,15 +167,24 @@ async function renderAdvertiser(v,root){
    <div class="wide media-picker"><span class="field-label">Visuel de la campagne (facultatif)</span><input id="campaignMediaFile" name="media_file" type="file" accept=".jpg,.jpeg,.png,.webp,.mp4,.webm,image/jpeg,image/png,image/webp,video/mp4,video/webm" hidden><button class="btn ghost media-select" type="button" id="chooseCampaignMedia">＋ Choisir une image ou une vidéo</button><p class="hint" id="campaignMediaName">Formats acceptés : JPG, PNG, WEBP, MP4 et WEBM · 50 Mo maximum.</p><div id="campaignMediaPreview" class="media-preview"></div></div>
    <label>Ville ciblée (facultatif)<input name="target_city" placeholder="Brazzaville"></label>
    <label>Centres d’intérêt (facultatif)<input name="target_interests" placeholder="mode, beauté, restauration"></label>
-   <div class="wide campaign-guidance"><h4>Conditions de diffusion et tarification</h4><p>La durée sélectionnée correspond à la période maximale pendant laquelle votre campagne peut être diffusée. Elle ne signifie pas que votre budget sera dépensé intégralement à la date de fin. La diffusion et la consommation du budget se font progressivement, en fonction des résultats réellement validés.</p><div class="price-grid"><div><strong>2 FCFA</strong><span>par vue validée</span></div><div><strong>+ 1 FCFA</strong><span>par clic WhatsApp qualifié</span></div></div><p>Sur chaque vue validée, 1 FCFA rémunère le diffuseur et 1 FCFA couvre JDN ADMAX et les frais. Pour chaque clic WhatsApp qualifié, 0,50 FCFA supplémentaire rémunère le diffuseur et 0,50 FCFA couvre JDN ADMAX et les frais. Un seul bonus de clic est comptabilisé par vue rémunérée. Un clic qualifié correspond à un clic unique enregistré vers votre lien WhatsApp ; il ne constitue pas une preuve que le visiteur a effectivement envoyé un message.</p><p><strong>Budget minimum :</strong> 1 000 FCFA pour une durée de 1 à 7 jours, 2 000 FCFA pour 15 jours et 4 000 FCFA pour 30 jours.</p><p>Si le budget est entièrement consommé avant la fin de la période choisie, la diffusion s’arrête automatiquement. Si la période arrive à son terme avec un solde disponible, la campagne prend fin à la date prévue. Le solde non consommé n’est pas automatiquement transformé en jours supplémentaires.</p><p>La campagne est mise en attente après sa création. Elle ne démarre qu’après vérification effective du paiement et validation par l’administration.</p><button class="btn primary full" type="submit" id="campaignCreateSubmit">Enregistrer la campagne</button><p id="campaignCreateMessage" class="message" role="status"></p></div>
+   <div class="wide campaign-guidance"><h4>Tarifs et conditions de votre campagne</h4>
+   <div class="price-grid"><div><strong>2 FCFA</strong><span>par vue validée</span></div><div><strong>1 FCFA</strong><span>par clic WhatsApp qualifié</span></div></div>
+   <p>Chaque vue validée est facturée 2 FCFA : 1 FCFA est attribué au diffuseur et 1 FCFA couvre la gestion de JDN ADMAX et les frais de fonctionnement. Chaque clic WhatsApp qualifié est facturé 1 FCFA supplémentaire : 0,50 FCFA revient au diffuseur et 0,50 FCFA couvre JDN ADMAX et les frais. Un seul clic bonus est comptabilisé par vue rémunérée.</p>
+   <p>Un clic qualifié est un clic unique enregistré sur votre lien WhatsApp. Il ne garantit pas que le visiteur a effectivement envoyé un message.</p>
+   <div class="budget-explainer"><strong>Votre budget est libre</strong><p>Le minimum est de 1 000 FCFA, quelle que soit la durée. Vous pouvez saisir le montant de votre choix : 1 250 FCFA, 1 500 FCFA, 2 500 FCFA ou davantage.</p><p id="campaignEstimate">À titre indicatif, votre budget peut financer jusqu’à 500 vues validées à 2 FCFA chacune, hors clics WhatsApp qualifiés.</p></div>
+   <p><strong>Comment fonctionne la durée ?</strong> Les durées de 1, 3, 7, 15 ou 30 jours indiquent la période maximale pendant laquelle la campagne peut être diffusée. Choisir 7 jours ne signifie pas que tout le budget sera obligatoirement dépensé le 7e jour. La diffusion se fait progressivement selon les missions réalisées et les résultats validés. Elle s’arrête lorsque le budget est consommé ou lorsque la durée choisie arrive à son terme. Le budget restant n’ajoute pas automatiquement de jours.</p>
+   <p>Après votre demande, la campagne reste en attente. La diffusion commence uniquement après vérification du paiement reçu et validation par l’administration.</p>
+   <button class="btn primary full" type="submit" id="campaignCreateSubmit">Enregistrer la campagne</button><p id="campaignCreateMessage" class="message" role="status"></p></div>
   </form>`);
   const mediaInput=$("#campaignMediaFile"),mediaButton=$("#chooseCampaignMedia"),mediaName=$("#campaignMediaName"),mediaPreview=$("#campaignMediaPreview");let mediaPreviewUrl=null;mediaButton?.addEventListener("click",()=>mediaInput?.click());mediaInput?.addEventListener("change",()=>{const file=mediaInput.files?.[0];if(mediaPreviewUrl){URL.revokeObjectURL(mediaPreviewUrl);mediaPreviewUrl=null}mediaPreview.innerHTML="";if(!file){mediaName.textContent="Formats acceptés : JPG, PNG, WEBP, MP4 et WEBM · 50 Mo maximum.";return}mediaName.textContent=file.name+" · "+(file.size/1048576).toFixed(1)+" Mo";mediaPreviewUrl=URL.createObjectURL(file);if(file.type.startsWith("video/")||/\.(mp4|webm)$/i.test(file.name)){mediaPreview.innerHTML=`<video controls playsinline preload="metadata" src="${mediaPreviewUrl}"></video>`}else if(file.type.startsWith("image/")||/\.(jpe?g|png|webp)$/i.test(file.name)){mediaPreview.innerHTML=`<img src="${mediaPreviewUrl}" alt="Aperçu du visuel sélectionné">`}});
-  const durationInput=$("#campaignCreateForm [name=duration_days]"),budgetInput=$("#campaignCreateForm [name=budget]");durationInput?.addEventListener("change",()=>{const days=Number(durationInput.value),minimum=days===30?4000:days===15?2000:1000;budgetInput.min=String(minimum);budgetInput.placeholder=String(minimum)});
+  const durationInput=$("#campaignCreateForm [name=duration_days]"),budgetInput=$("#campaignCreateForm [name=budget]"),estimate=$("#campaignEstimate");
+  const updateCampaignEstimate=()=>{const amount=Math.max(0,Math.floor(Number(budgetInput.value)||0));if(estimate)estimate.textContent="Avec "+money(amount)+", vous pouvez financer jusqu’à "+Math.floor(amount/2).toLocaleString("fr-FR")+" vues validées à 2 FCFA chacune, hors clics WhatsApp qualifiés. Le nombre réel dépendra aussi des clics facturés et des résultats validés.";};
+  budgetInput?.addEventListener("input",updateCampaignEstimate);durationInput?.addEventListener("change",()=>{budgetInput.min="1000";updateCampaignEstimate()});updateCampaignEstimate();
   $("#campaignCreateForm").onsubmit=async e=>{
    e.preventDefault();const form=e.currentTarget,f=new FormData(form),button=$("#campaignCreateSubmit"),msg=$("#campaignCreateMessage");button.disabled=true;msg.textContent="Enregistrement de la campagne…";
    try{
     const budget=Number(f.get("budget")),duration=Number(f.get("duration_days"));
-    if(!Number.isInteger(budget)||budget<(duration===30?4000:duration===15?2000:1000))throw new Error("Le budget minimum ne correspond pas à la durée choisie.");
+    if(!Number.isInteger(budget)||budget<1000)throw new Error("Le budget minimum est de 1 000 FCFA, quelle que soit la durée choisie.");
     const platforms=Array.from(form.querySelectorAll('input[name="platforms"]:checked')).map(o=>o.value);
     if(!platforms.length)throw new Error("Choisis au moins une plateforme.");
     let mediaPath=null;const file=f.get("media_file");
@@ -167,9 +195,15 @@ async function renderAdvertiser(v,root){
      const allowedMediaTypes=["image/jpeg","image/png","image/webp","video/mp4","video/webm"];const mediaType=(mimeByExtension[ext]&&(!file.type||file.type==="application/octet-stream"||!allowedMediaTypes.includes(file.type)))?mimeByExtension[ext]:file.type;
      if(!["image/jpeg","image/png","image/webp","video/mp4","video/webm"].includes(mediaType))throw new Error("Format non pris en charge. Utilise une image JPG, PNG, WEBP ou une vidéo MP4/WEBM.");
      const safe=file.name.replace(/[^a-z0-9._-]/gi,"_");mediaPath=state.user.id+"/campaigns/"+Date.now()+"-"+safe;
-     msg.textContent=mediaType.startsWith("video/")?"Téléversement de la vidéo en cours…":"Téléversement de l’image en cours…";
-     const {error:upError}=await state.client.storage.from("jdnexia-proofs").upload(mediaPath,file,{upsert:false,contentType:mediaType,cacheControl:"3600"});
-     if(upError)throw new Error("Le téléversement a échoué : "+upError.message+". Vérifie la connexion et réessaie.");
+     if(mediaType.startsWith("video/")){
+      msg.textContent="Préparation du transfert vidéo…";
+      await uploadCampaignVideoTus(file,mediaPath,mediaType,percent=>{msg.textContent="Téléversement de la vidéo : "+percent+" %";});
+      msg.textContent="Vidéo envoyée. Enregistrement de la campagne…";
+     }else{
+      msg.textContent="Téléversement de l’image en cours…";
+      const {error:upError}=await state.client.storage.from("jdnexia-proofs").upload(mediaPath,file,{upsert:false,contentType:mediaType,cacheControl:"3600"});
+      if(upError)throw new Error("Le téléversement a échoué : "+upError.message+". Vérifie la connexion et réessaie.");
+     }
     }
     const interests=String(f.get("target_interests")||"").split(",").map(x=>x.trim().toLowerCase()).filter(Boolean);
     const {data,error}=await state.client.rpc("advertiser_create_campaign",{p_name:f.get("name"),p_description:f.get("description"),p_budget:budget,p_platforms:platforms,p_duration_days:duration,p_destination_url:f.get("destination_url"),p_media_url:mediaPath,p_objective:"reach",p_region:"Congo",p_target_interests:interests,p_target_city:f.get("target_city")||null});
