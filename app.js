@@ -15,12 +15,59 @@ function pushSettingsPanel(){return panel("Notifications sur le téléphone",'<p
 function urlBase64ToUint8Array(value){const padding="=".repeat((4-value.length%4)%4);const base64=(value+padding).replace(/-/g,"+").replace(/_/g,"/");const raw=atob(base64);return Uint8Array.from([...raw].map(c=>c.charCodeAt(0)))}
 async function bindPushSettings(root){
  const status=root.querySelector("#pushStatus"),enable=root.querySelector("#enablePushBtn"),disable=root.querySelector("#disablePushBtn");
- if(!status||!enable||!disable)return;
+ if(!status||!enable||!disable||!state.user||!state.client)return;
  const supported="serviceWorker" in navigator&&"PushManager" in window&&"Notification" in window;
- if(!supported){status.textContent="Ce navigateur ne prend pas en charge les notifications push.";enable.disabled=true;disable.disabled=true;return}
- try{const reg=await navigator.serviceWorker.register("/sw.js");const current=await reg.pushManager.getSubscription();status.textContent=current?"Notifications activées sur cet appareil.":(Notification.permission==="denied"?"Les notifications sont bloquées dans les réglages du navigateur.":"Notifications non activées sur cet appareil.");enable.disabled=!!current;disable.disabled=!current}catch(e){status.textContent="Impossible de préparer les notifications : "+e.message}
- enable.onclick=async()=>{enable.disabled=true;try{if(!window.JDN_CONFIG?.VAPID_PUBLIC_KEY)throw new Error("Clé publique non configurée.");const permission=await Notification.requestPermission();if(permission!=="granted")throw new Error("Autorisation de notification refusée.");const reg=await navigator.serviceWorker.register("/sw.js");let sub=await reg.pushManager.getSubscription();if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:urlBase64ToUint8Array(JDN_CONFIG.VAPID_PUBLIC_KEY)});const json=sub.toJSON();const {error}=await state.client.from("push_subscriptions").upsert({user_id:state.user.id,endpoint:json.endpoint,p256dh:json.keys.p256dh,auth:json.keys.auth,updated_at:new Date().toISOString()},{onConflict:"endpoint"});if(error)throw error;status.textContent="Notifications activées sur cet appareil.";toast("Notifications activées.")}catch(e){status.textContent=e.message||"Activation impossible.";toast(status.textContent)}finally{enable.disabled=false}};
- disable.onclick=async()=>{disable.disabled=true;try{const reg=await navigator.serviceWorker.getRegistration("/");const sub=await reg?.pushManager.getSubscription();if(sub){const endpoint=sub.endpoint;await sub.unsubscribe();const {error}=await state.client.from("push_subscriptions").delete().eq("user_id",state.user.id).eq("endpoint",endpoint);if(error)throw error}status.textContent="Notifications désactivées sur cet appareil.";enable.disabled=false;toast("Notifications désactivées.")}catch(e){status.textContent=e.message||"Désactivation impossible."}finally{disable.disabled=false}};
+ if(!supported){status.textContent="Ce navigateur ne prend pas en charge les notifications push. Ouvre JDN ADMAX dans Chrome.";enable.disabled=true;disable.disabled=true;return}
+ const saveSubscription=async sub=>{
+  const json=sub.toJSON();
+  if(!json.endpoint||!json.keys?.p256dh||!json.keys?.auth)throw new Error("L'abonnement push du téléphone est incomplet.");
+  const {error}=await state.client.from("push_subscriptions").upsert({user_id:state.user.id,endpoint:json.endpoint,p256dh:json.keys.p256dh,auth:json.keys.auth,updated_at:new Date().toISOString()},{onConflict:"endpoint"});
+  if(error)throw error;
+ };
+ try{
+  const reg=await navigator.serviceWorker.register("/sw.js");
+  const current=await reg.pushManager.getSubscription();
+  if(current&&Notification.permission==="granted"){
+   await saveSubscription(current);
+   status.textContent="Push activé et appareil enregistré pour recevoir les alertes.";
+  }else if(Notification.permission==="denied"){
+   status.textContent="Notifications bloquées par Android ou le navigateur. Autorise-les dans les paramètres de Chrome.";
+  }else{
+   status.textContent="Active les notifications pour recevoir les alertes JDN ADMAX.";
+  }
+  enable.disabled=!!current&&Notification.permission==="granted";disable.disabled=!current;
+ }catch(e){status.textContent="Enregistrement push impossible : "+(e.message||e);enable.disabled=false}
+ enable.onclick=async()=>{
+  enable.disabled=true;
+  try{
+   if(!window.JDN_CONFIG?.VAPID_PUBLIC_KEY)throw new Error("Clé publique VAPID absente.");
+   const permission=await Notification.requestPermission();
+   if(permission!=="granted")throw new Error("Autorisation refusée. Autorise les notifications dans les paramètres du navigateur.");
+   const reg=await navigator.serviceWorker.register("/sw.js");
+   let sub=await reg.pushManager.getSubscription();
+   if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:urlBase64ToUint8Array(JDN_CONFIG.VAPID_PUBLIC_KEY)});
+   await saveSubscription(sub);
+   status.textContent="Push activé. Cet appareil est enregistré pour recevoir les notifications JDN ADMAX.";
+   disable.disabled=false;toast("Notifications push activées.");
+  }catch(e){status.textContent=e.message||"Activation push impossible.";toast(status.textContent)}
+  finally{enable.disabled=Notification.permission!=="granted"||!!(await navigator.serviceWorker.getRegistration("/"))?.pushManager.getSubscription().catch(()=>null)}
+ };
+ disable.onclick=async()=>{
+  disable.disabled=true;
+  try{
+   const reg=await navigator.serviceWorker.getRegistration("/");
+   const sub=await reg?.pushManager.getSubscription();
+   if(sub){
+    const endpoint=sub.endpoint;
+    const {error}=await state.client.from("push_subscriptions").delete().eq("user_id",state.user.id).eq("endpoint",endpoint);
+    if(error)throw error;
+    await sub.unsubscribe();
+   }
+   status.textContent="Notifications désactivées sur cet appareil.";
+   enable.disabled=false;toast("Notifications désactivées.");
+  }catch(e){status.textContent=e.message||"Désactivation impossible."}
+  finally{disable.disabled=false}
+ };
 }
 
 async function uploadCampaignMedia(file,path,contentType,onProgress){
