@@ -28,6 +28,13 @@ jobs:
         with:
           gradle-version: '8.9'
 
+      - name: Prepare launcher icon
+        run: |
+          for density in mdpi hdpi xhdpi xxhdpi xxxhdpi; do
+            mkdir -p android/app/src/main/res/mipmap-$density
+            cp logo-jdn-admax.png android/app/src/main/res/mipmap-$density/ic_launcher.png
+          done
+
       - name: Build APK
         run: cd android && gradle --no-daemon --stacktrace assembleDebug
 
