@@ -4,12 +4,24 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#0756d8"><meta name="description" content="JDN ADMAX — plateforme publicitaire multicanale">
 <title>JDN ADMAX — Plateforme publicitaire</title>
-<link rel="icon" href="logo-jdn-admax.png"><link rel="manifest" href="/manifest.webmanifest"><link rel="stylesheet" href="styles.css?v=mobile-header-fix-2">
+<link rel="icon" href="logo-jdn-admax.png"><link rel="manifest" href="/manifest.webmanifest"><link rel="stylesheet" href="styles.css?v=mandatory-app-install-1">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
 <div class="intro-splash" id="introSplash" aria-label="JDN ADMAX"><div class="intro-mark"><img src="logo-jdn-admax.png" alt="JDN ADMAX"></div><div class="intro-name">JDN ADMAX</div><div class="intro-line"><span></span></div></div>
 <div class="bg-glow"></div>
+<div id="appInstallGate" class="install-gate hidden" role="dialog" aria-modal="true" aria-labelledby="installGateTitle">
+  <div class="install-card">
+    <img src="logo-jdn-admax.png" alt="JDN ADMAX" class="install-logo">
+    <span class="eyebrow">APPLICATION OFFICIELLE</span>
+    <h2 id="installGateTitle">Installez JDN ADMAX</h2>
+    <p>Pour utiliser JDN ADMAX dans les meilleures conditions, l’application Android est obligatoire. Téléchargez l’APK puis installez-le sur votre téléphone.</p>
+    <a class="btn primary full" id="installApkDownload" href="https://github.com/hervyjadneymakosso/JDN-ADMAX/releases/latest/download/app-debug.apk">Télécharger et installer l’application</a>
+    <button class="btn ghost full" id="installGateDone" type="button">J’ai déjà installé l’application</button>
+    <small>Cette demande s’affiche lors de votre première visite sur ce navigateur.</small>
+  </div>
+</div>
+
 <header class="header">
   <a class="brand" href="#"><img src="logo-jdn-admax.png" alt="JDN ADMAX"><span>JDN ADMAX</span></a>
   <div class="header-right"><span id="connectionState" class="state offline">Configuration requise</span><button id="loginBtn" class="btn ghost">Connexion</button><button id="registerBtn" class="btn primary">Créer un compte</button><button id="logoutBtn" class="btn ghost hidden">Déconnexion</button></div>
@@ -17,7 +29,7 @@
 <main>
 <section id="publicView">
   <div class="hero wrap">
-    <div><span class="eyebrow">RÉGIE PUBLICITAIRE NUMÉRIQUE MULTICANALE</span><h1>Donnez plus de portée<br><em>à vos campagnes.</em></h1><p>Une plateforme publicitaire conçue pour créer, diffuser et suivre vos campagnes sur plusieurs canaux. Centralisez vos contenus, maîtrisez vos budgets et consultez vos résultats depuis un seul espace.</p><div class="actions"><button class="btn primary big" id="heroRegister">Commencer maintenant ↗</button><a class="btn pale big" href="#how">Découvrir</a></div><div class="actions"><a class="btn ghost big" href="https://github.com/hervyjadneymakosso/JDN-ADMAX/releases/latest/download/app-debug.apk">Télécharger l’application Android</a></div><div class="channels">WhatsApp · Facebook · TikTok · Instagram · Telegram · Sites partenaires</div></div>
+    <div><span class="eyebrow">RÉGIE PUBLICITAIRE NUMÉRIQUE MULTICANALE</span><h1>Donnez plus de portée<br><em>à vos campagnes.</em></h1><p>Une plateforme publicitaire conçue pour créer, diffuser et suivre vos campagnes sur plusieurs canaux. Centralisez vos contenus, maîtrisez vos budgets et consultez vos résultats depuis un seul espace.</p><div class="actions"><button class="btn primary big" id="heroRegister">Commencer maintenant ↗</button><a class="btn pale big" href="#how">Découvrir</a></div><div class="channels">WhatsApp · Facebook · TikTok · Instagram · Telegram · Sites partenaires</div></div>
     <div class="hero-logo"><div class="halo"></div><img src="logo-jdn-admax.png" alt="Logo JDN ADMAX"><div class="float-note note-one">Campagnes multicanales</div><div class="float-note note-two">Suivi des missions</div></div>
   </div>
   <section id="how" class="wrap section"><div class="section-title"><span class="eyebrow">UNE PLATEFORME, TROIS ESPACES</span><h2>La publicité, simplement et efficacement.</h2></div><div class="cards three">
@@ -41,5 +53,5 @@
 <div id="modal" class="modal hidden"><div class="modal-box"><button id="modalClose" class="modal-x">×</button><div id="modalContent"></div></div></div>
 <div id="toast" class="toast"></div>
 <footer class="footer"><span>© <span id="year"></span> JDN ADMAX</span><a href="#how">Fonctionnement</a></footer>
-<script src="config.js?v=push-notifications-1"></script><script src="app.js?v=advertiser-video-pricing-4"></script>
+<script src="config.js?v=push-notifications-1"></script><script src="app.js?v=mandatory-app-install-1"></script>
 </body></html>
