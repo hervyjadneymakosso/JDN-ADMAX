@@ -751,3 +751,7 @@ body > a.apk-float .apk-float-copy small{display:none!important}
  }
  body > a.apk-float .apk-float-copy strong{font-size:10.5px!important}
 }
+
+
+/* Masquer totalement l’en-tête public dans les espaces connectés */
+body.app-authenticated > header.header{display:none!important}
