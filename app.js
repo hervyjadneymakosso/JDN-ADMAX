@@ -29,18 +29,19 @@ async function uploadCampaignVideoTus(file,path,contentType,onProgress){
  if(!session?.access_token)throw new Error("Session expirée. Reconnecte-toi puis recommence.");
  if(!window.tus?.Upload)throw new Error("Le module de transfert vidéo n’a pas chargé. Actualise la page et réessaie.");
  const projectRef=new URL(JDN_CONFIG.SUPABASE_URL).hostname.split(".")[0];
- const upload=new tus.Upload(file,{
-  endpoint:"https://"+projectRef+".storage.supabase.co/storage/v1/upload/resumable",
-  retryDelays:[0,3000,5000,10000,20000],
-  headers:{authorization:"Bearer "+session.access_token,apikey:JDN_CONFIG.SUPABASE_ANON_KEY},
-  uploadDataDuringCreation:true,removeFingerprintOnSuccess:true,chunkSize:6*1024*1024,
-  metadata:{bucketName:"jdnexia-proofs",objectName:path,contentType,cacheControl:"3600",metadata:JSON.stringify({source:"advertiser_campaign"})},
-  onError:error=>{},
-  onProgress:(uploaded,total)=>onProgress?.(Math.min(100,Math.round(uploaded/total*100))),
+ return await new Promise((resolve,reject)=>{
+  const upload=new tus.Upload(file,{
+   endpoint:"https://"+projectRef+".storage.supabase.co/storage/v1/upload/resumable",
+   retryDelays:[0,3000,5000,10000,20000],
+   headers:{authorization:"Bearer "+session.access_token,apikey:JDN_CONFIG.SUPABASE_ANON_KEY},
+   uploadDataDuringCreation:true,removeFingerprintOnSuccess:true,chunkSize:6*1024*1024,
+   metadata:{bucketName:"jdnexia-proofs",objectName:path,contentType,cacheControl:"3600",metadata:JSON.stringify({source:"advertiser_campaign"})},
+   onError:reject,
+   onProgress:(uploaded,total)=>onProgress?.(Math.min(100,Math.round(uploaded/total*100))),
+   onSuccess:resolve
+  });
+  upload.findPreviousUploads().then(previous=>{if(previous.length)upload.resumeFromPreviousUpload(previous[0]);upload.start()}).catch(reject);
  });
- const previous=await upload.findPreviousUploads();
- if(previous.length)upload.resumeFromPreviousUpload(previous[0]);
- await new Promise((resolve,reject)=>{upload.options.onError=reject;upload.options.onSuccess=resolve;upload.start()});
 }
 function money(v){return new Intl.NumberFormat("fr-FR").format(Number(v||0))+" FCFA"}
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
