@@ -701,3 +701,6 @@ th{font-size:12px;font-weight:700}
     visibility:visible!important;opacity:1!important;
   }
 }
+
+/* Les commandes de déconnexion ne sont pas affichées sur l'accueil mobile/desktop. */
+#logoutBtn,#mobileLogout{display:none!important}
