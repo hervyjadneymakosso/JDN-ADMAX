@@ -609,3 +609,11 @@ th{font-size:12px;font-weight:700}
  }
  body:has(#appView:not(.hidden)) .nav-label{font-size:10.5px}
 }
+
+
+/* Formulaires annonceur : choix tactiles adaptés au mobile */
+.platform-checks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:8px}
+.platform-checks label{display:flex;align-items:center;gap:8px;padding:11px 12px;border:1px solid #d9e0eb;border-radius:12px;background:#fff;font-size:14px;font-weight:600}
+.platform-checks input{width:18px;height:18px;accent-color:#1769e8;flex:0 0 auto}
+.field-label{display:block;font-size:14px;font-weight:700;margin-bottom:6px}
+@media(max-width:380px){.platform-checks{grid-template-columns:1fr}}
