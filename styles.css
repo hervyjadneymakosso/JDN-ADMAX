@@ -682,3 +682,22 @@ th{font-size:12px;font-weight:700}
   body>header.header .header-right{justify-content:space-between!important;gap:7px!important}
   body>header.header .header-right .btn{flex:1 1 0!important;padding:9px 7px!important;font-size:12px!important}
 }
+
+
+/* FIX FINAL — dégager l'en-tête de la barre système Android/iOS */
+@media(max-width:760px){
+  html,body{margin:0!important;padding-top:0!important}
+  body>header.header{
+    box-sizing:border-box!important;
+    padding-top:max(34px,calc(env(safe-area-inset-top) + 18px))!important;
+    min-height:118px!important;
+    margin-top:0!important;
+    transform:translateY(0)!important;
+    clear:both!important;
+  }
+  body>header.header .brand,
+  body>header.header .brand img,
+  body>header.header .header-right{
+    visibility:visible!important;opacity:1!important;
+  }
+}
