@@ -50,7 +50,7 @@ async function bindPushSettings(root){
    status.textContent="Push activé. Cet appareil est enregistré pour recevoir les notifications JDN ADMAX.";
    disable.disabled=false;toast("Notifications push activées.");
   }catch(e){status.textContent=e.message||"Activation push impossible.";toast(status.textContent)}
-  finally{enable.disabled=Notification.permission!=="granted"||!!(await navigator.serviceWorker.getRegistration("/"))?.pushManager.getSubscription().catch(()=>null)}
+  finally{const activeReg=await navigator.serviceWorker.getRegistration("/");const activeSub=await activeReg?.pushManager.getSubscription();enable.disabled=Notification.permission!=="granted"||!!activeSub}
  };
  disable.onclick=async()=>{
   disable.disabled=true;
