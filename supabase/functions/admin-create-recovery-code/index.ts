@@ -51,7 +51,7 @@ Deno.serve(async (req) => {
   const { error: insertError } = await admin.from("account_recovery_codes").insert({
     user_id: userId, code_hash: codeHash, expires_at: expiresAt, created_by: authData.user.id
   });
-  if (insertError) return reply({ error: "Impossible de créer le code. Réessaie." }, 500);
+  if (insertError) return reply({ error: "Erreur Supabase lors de l’enregistrement : " + insertError.message }, 500);
 
   // Le code en clair n'est retourné qu'une fois à l'administrateur.
   return reply({ code, expires_at: expiresAt, user: target.full_name || "Utilisateur" });
