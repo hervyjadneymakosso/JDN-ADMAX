@@ -441,6 +441,6 @@ function showCodeRecovery(){
 
 $("#loginBtn").onclick=()=>showAuth("login");$("#registerBtn").onclick=()=>showAuth("register");$("#heroRegister").onclick=()=>showAuth("register");const supportButton=$("#supportFloat");if(supportButton)supportButton.onclick=()=>{const message="Bonjour JDN ADMAX, j’ai besoin d’aide concernant la plateforme.";window.open("https://wa.me/242056249704?text="+encodeURIComponent(message),"_blank","noopener")};
 $("#authSwitch").onclick=()=>showAuth(state.authMode==="login"?"register":"login");$("#backPublic").onclick=showPublic;
-async function logout(){if(state.notificationChannel){await state.client.removeChannel(state.notificationChannel);state.notificationChannel=null}if(state.client)await state.client.auth.signOut();state.user=null;state.profile=null;showPublic()}$("#logoutBtn").onclick=logout;$("#mobileLogout").onclick=logout;
+async function logout(){if(!state.user)return;if(!window.confirm("Voulez-vous vraiment vous déconnecter de JDN ADMAX ?"))return;if(state.notificationChannel){await state.client.removeChannel(state.notificationChannel);state.notificationChannel=null}if(state.client){const {error}=await state.client.auth.signOut();if(error){toast("Déconnexion impossible : "+error.message);return}}state.user=null;state.profile=null;showPublic()}$("#logoutBtn").onclick=logout;$("#mobileLogout").onclick=logout;
 $("#modalClose").onclick=()=>$("#modal").classList.add("hidden");$("#modal").onclick=e=>{if(e.target.id==="modal")$("#modal").classList.add("hidden")};
 init();
