@@ -90,13 +90,19 @@ async function init(){
  if(!configured()||!window.supabase){$("#connectionState").textContent="Supabase à configurer";return}
  state.client=window.supabase.createClient(JDN_CONFIG.SUPABASE_URL,JDN_CONFIG.SUPABASE_ANON_KEY);
  $("#connectionState").textContent="Service prêt";$("#connectionState").classList.add("online");
- // Le site démarre toujours sur l'accueil public. Une session déjà mémorisée
- // ne doit jamais ouvrir le tableau de bord sans action explicite de l'utilisateur.
+ // Restaurer la session Supabase persistante au retour sur le site.
+ // La session reste active tant que l'utilisateur ne choisit pas Déconnexion.
  showPublic();
  state.client.auth.onAuthStateChange((event)=>{
   if(event==="PASSWORD_RECOVERY"){showPasswordUpdate();return}
   if(event==="SIGNED_OUT"){setTimeout(showPublic,0)}
  });
+ const {data:{session},error:sessionError}=await state.client.auth.getSession();
+ if(sessionError){console.error("Restauration de session impossible:",sessionError);return}
+ if(session?.user){
+  try{await loadUser(session.user)}
+  catch(error){console.error("Ouverture de la session impossible:",error);showPublic();toast("Session mémorisée, mais impossible de charger le compte. Reconnecte-toi.")}
+ }
 }
 function showPasswordUpdate(){ $("#loginBtn").classList.add("hidden");$("#registerBtn").classList.add("hidden");$("#publicView").classList.add("hidden");$("#appView").classList.add("hidden");$("#authView").classList.remove("hidden");$("#authTitle").textContent="Choisir un nouveau mot de passe";$("#authDesc").textContent="Crée un mot de passe de 8 caractères minimum.";$("#authForm").innerHTML=`<label>Nouveau mot de passe<input id="newPassword" type="password" minlength="8" autocomplete="new-password" required></label><label>Confirmer le mot de passe<input id="confirmNewPassword" type="password" minlength="8" autocomplete="new-password" required></label><button class="btn primary full" type="submit" id="saveNewPassword">Enregistrer le nouveau mot de passe</button>`;$(" #forgotPasswordBtn".trim()).classList.add("hidden");$("#authSwitch").classList.add("hidden");$("#authForm").onsubmit=async e=>{e.preventDefault();const p=$("#newPassword").value,q=$("#confirmNewPassword").value;if(p.length<8){$("#authMessage").textContent="Le mot de passe doit contenir au moins 8 caractères.";return}if(p!==q){$("#authMessage").textContent="Les deux mots de passe ne correspondent pas.";return}const b=$("#saveNewPassword");b.disabled=true;const {error}=await state.client.auth.updateUser({password:p});if(error){$("#authMessage").textContent=error.message;b.disabled=false;return}$("#authMessage").textContent="Mot de passe modifié. Connexion à votre espace…";const {data}=await state.client.auth.getUser();if(data.user)await loadUser(data.user)}}
 function setAuthHeaderMode(mode){const login=$("#loginBtn"),register=$("#registerBtn");if(!login||!register)return;login.classList.toggle("primary",mode==="login");login.classList.toggle("ghost",mode!=="login");register.classList.toggle("primary",mode==="register");register.classList.toggle("ghost",mode!=="register")}
