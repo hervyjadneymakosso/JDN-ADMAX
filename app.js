@@ -388,7 +388,7 @@ function showCodeRecovery(){
  $("#authDesc").textContent="Saisis le code reçu auprès de l’assistance JDN ADMAX, puis choisis un nouveau mot de passe.";
  const form=$("#authForm");
  form.noValidate=true;
- form.innerHTML='<label>Code reçu sur WhatsApp<input id="recoveryCode" type="text" maxlength="12" minlength="12" autocomplete="one-time-code" autocapitalize="characters" spellcheck="false" placeholder="12 caractères" required></label><label>Nouveau mot de passe<input id="recoveryPassword" type="password" minlength="10" maxlength="72" autocomplete="new-password" required></label><label>Confirmer le nouveau mot de passe<input id="recoveryPasswordConfirm" type="password" minlength="10" maxlength="72" autocomplete="new-password" required></label><button class="btn primary full" id="redeemRecoveryBtn" type="submit">Réinitialiser mon mot de passe</button>';
+ form.innerHTML='<label>Code reçu sur WhatsApp<input id="recoveryCode" type="text" maxlength="12" autocomplete="one-time-code" autocapitalize="characters" spellcheck="false" placeholder="12 caractères" required></label><label>Nouveau mot de passe<input id="recoveryPassword" type="password" minlength="10" maxlength="72" autocomplete="new-password" required></label><label>Confirmer le nouveau mot de passe<input id="recoveryPasswordConfirm" type="password" minlength="10" maxlength="72" autocomplete="new-password" required></label><button class="btn primary full" id="redeemRecoveryBtn" type="submit">Réinitialiser mon mot de passe</button>';
  $("#forgotPasswordBtn").classList.add("hidden");
  $("#recoverByCodeBtn").classList.add("hidden");
  $("#authSwitch").classList.add("hidden");
@@ -396,18 +396,18 @@ function showCodeRecovery(){
  $("#authMessage").setAttribute("aria-live","polite");
  $("#authMessage").textContent="Le code est valable 30 minutes et ne peut être utilisé qu’une seule fois.";
  const codeInput=$("#recoveryCode"),passwordInput=$("#recoveryPassword"),confirmInput=$("#recoveryPasswordConfirm");
- codeInput.addEventListener("input",()=>{codeInput.value=codeInput.value.toUpperCase().replace(/\\s+/g,"").slice(0,12)});
+ codeInput.addEventListener("input",()=>{codeInput.value=codeInput.value.toUpperCase().replace(/\s+/g,"").slice(0,12)});
  form.onsubmit=async e=>{
   e.preventDefault();
-  const code=codeInput.value.trim().toUpperCase().replace(/\\s+/g,"");
+  const code=codeInput.value.trim().toUpperCase().replace(/\s+/g,"");
   const password=passwordInput.value;
   const confirmPassword=confirmInput.value;
   const message=$("#authMessage");
   const button=$("#redeemRecoveryBtn");
-  if(!/^[A-HJ-NP-Z2-9]{12}$/.test(code)){message.textContent="Saisis le code complet de 12 caractères reçu auprès de l’assistance.";codeInput.focus();return}
-  if(password.length<10||password.length>72){message.textContent="Le nouveau mot de passe doit contenir entre 10 et 72 caractères.";passwordInput.focus();return}
+  if(!/^[A-HJ-NP-Z2-9]{12}$/.test(code)){message.textContent="Saisis les 12 caractères du code reçu auprès de l’assistance.";codeInput.focus();return}
+  if(password.length<10||password.length>72){message.textContent="Le mot de passe doit contenir entre 10 et 72 caractères.";passwordInput.focus();return}
   if(password!==confirmPassword){message.textContent="Les deux mots de passe ne correspondent pas.";confirmInput.focus();return}
-  if(!state.client){message.textContent="Connexion au service indisponible. Recharge la page puis réessaie.";return}
+  if(!state.client){message.textContent="Service indisponible. Recharge la page puis réessaie.";return}
   button.disabled=true;
   button.textContent="Vérification en cours…";
   message.textContent="Vérification du code et réinitialisation du mot de passe…";
@@ -420,7 +420,7 @@ function showCodeRecovery(){
    }
    if(data?.error||data?.success!==true)throw new Error(data?.error||"Le serveur n’a pas confirmé la réinitialisation.");
    $("#authTitle").textContent="Mot de passe modifié";
-   $("#authDesc").textContent="Ton compte est prêt. Connecte-toi avec l’e-mail enregistré et ton nouveau mot de passe.";
+   $("#authDesc").textContent="Ton compte est prêt. Connecte-toi avec ton e-mail et ton nouveau mot de passe.";
    form.innerHTML='<button class="btn primary full" type="button" id="returnLogin">Retour à la connexion</button>';
    $("#returnLogin").onclick=()=>location.reload();
    message.textContent=data.message||"Mot de passe modifié. Tu peux maintenant te connecter.";
