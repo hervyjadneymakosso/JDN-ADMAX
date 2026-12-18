@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#0756d8"><meta name="description" content="JDN ADMAX — plateforme publicitaire multicanale">
 <title>JDN ADMAX — Plateforme publicitaire</title>
-<link rel="icon" href="logo-jdn-admax.png"><link rel="manifest" href="/manifest.webmanifest"><link rel="stylesheet" href="styles.css?v=logout-space-2">
+<link rel="icon" href="logo-jdn-admax.png"><link rel="manifest" href="/manifest.webmanifest"><link rel="stylesheet" href="styles.css?v=proof-ui-4">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
@@ -54,7 +54,7 @@
 </script>
 <div id="toast" class="toast"></div>
 <footer class="footer"><span>© <span id="year"></span> JDN ADMAX</span><a href="#how">Fonctionnement</a></footer>
-<script src="config.js?v=push-notifications-1"></script><script src="app.js?v=logout-confirm-2"></script>
+<script src="config.js?v=push-notifications-1"></script><script src="app.js?v=proof-ui-4"></script>
 <script>
 (()=>{const root=document.getElementById('admaxPromo');if(!root)return;const views=document.getElementById('promoViews'),balance=document.getElementById('promoBalance'),caption=document.getElementById('promoCaption'),replay=document.getElementById('promoReplay');const scenes=[...root.querySelectorAll('.promo-scene')];const messages=['Un diffuseur partage une annonce sur son statut.','Les vues validées font évoluer son solde.','Il envoie une demande de retrait.'];let timer=null,step=0,started=false;function count(el,to,duration){const start=performance.now();function tick(now){const p=Math.min(1,(now-start)/duration);el.textContent=Math.round(to*(1-Math.pow(1-p,3))).toLocaleString('fr-FR');if(p<1)requestAnimationFrame(tick)}requestAnimationFrame(tick)}function show(n){step=n;scenes.forEach((s,k)=>s.classList.toggle('active',k===n));caption.textContent=messages[n];if(n===1)count(views,1500,1800);if(n===2)count(balance,1500,1500)}function play(){clearInterval(timer);clearTimeout(timer);views.textContent='0';balance.textContent='0';show(0);timer=setInterval(()=>{if(step<2)show(step+1);else{clearInterval(timer);timer=setTimeout(play,2600)}},3600)}replay.addEventListener('click',play);if('IntersectionObserver'in window){const observer=new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting)&&!started){started=true;play();observer.disconnect()}},{threshold:.25});observer.observe(root)}else{started=true;play()}document.addEventListener('visibilitychange',()=>{if(document.hidden){clearInterval(timer);clearTimeout(timer)}else if(started)play()})})();
 </script>
