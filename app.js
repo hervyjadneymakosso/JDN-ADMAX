@@ -386,9 +386,50 @@ $("#recoverByCodeBtn").onclick=showCodeRecovery;
 function showCodeRecovery(){
  $("#authTitle").textContent="Récupérer mon compte";
  $("#authDesc").textContent="Saisis le code reçu auprès de l’assistance JDN ADMAX, puis choisis un nouveau mot de passe.";
- $("#authForm").innerHTML='<label>Code reçu sur WhatsApp<input id="recoveryCode" type="text" maxlength="12" autocomplete="one-time-code" placeholder="12 caractères" required></label><label>Nouveau mot de passe<input id="recoveryPassword" type="password" minlength="10" autocomplete="new-password" required></label><label>Confirmer le nouveau mot de passe<input id="recoveryPasswordConfirm" type="password" minlength="10" autocomplete="new-password" required></label><button class="btn primary full" id="redeemRecoveryBtn" type="submit">Réinitialiser mon mot de passe</button>';
- $("#forgotPasswordBtn").classList.add("hidden");$("#recoverByCodeBtn").classList.add("hidden");$("#authSwitch").classList.add("hidden");$("#authMessage").textContent="Le code est valable 30 minutes et ne peut être utilisé qu’une seule fois.";
- $("#authForm").onsubmit=async e=>{e.preventDefault();const code=$("#recoveryCode").value.trim().toUpperCase(),password=$("#recoveryPassword").value,confirmPassword=$("#recoveryPasswordConfirm").value;if(password.length<10){$("#authMessage").textContent="Le nouveau mot de passe doit contenir au moins 10 caractères.";return}if(password!==confirmPassword){$("#authMessage").textContent="Les deux mots de passe ne correspondent pas.";return}const b=$("#redeemRecoveryBtn");b.disabled=true;$("#authMessage").textContent="Vérification du code…";try{const {data,error}=await state.client.functions.invoke("redeem-recovery-code",{body:{code,password}});if(error)throw error;if(data?.error)throw new Error(data.error);$("#authTitle").textContent="Mot de passe modifié";$("#authDesc").textContent="Ton compte est prêt. Connecte-toi avec l’e-mail enregistré et ton nouveau mot de passe.";$("#authForm").innerHTML='<button class="btn primary full" type="button" id="returnLogin">Retour à la connexion</button>';$("#returnLogin").onclick=()=>location.reload();$("#authMessage").textContent=data?.message||"Mot de passe modifié. Connecte-toi avec ton nouveau mot de passe.";}catch(err){$("#authMessage").textContent=err.message||"Impossible de réinitialiser le mot de passe.";}finally{b.disabled=false}};
+ const form=$("#authForm");
+ form.noValidate=true;
+ form.innerHTML='<label>Code reçu sur WhatsApp<input id="recoveryCode" type="text" maxlength="12" minlength="12" autocomplete="one-time-code" autocapitalize="characters" spellcheck="false" placeholder="12 caractères" required></label><label>Nouveau mot de passe<input id="recoveryPassword" type="password" minlength="10" maxlength="72" autocomplete="new-password" required></label><label>Confirmer le nouveau mot de passe<input id="recoveryPasswordConfirm" type="password" minlength="10" maxlength="72" autocomplete="new-password" required></label><button class="btn primary full" id="redeemRecoveryBtn" type="submit">Réinitialiser mon mot de passe</button>';
+ $("#forgotPasswordBtn").classList.add("hidden");
+ $("#recoverByCodeBtn").classList.add("hidden");
+ $("#authSwitch").classList.add("hidden");
+ $("#authMessage").setAttribute("role","status");
+ $("#authMessage").setAttribute("aria-live","polite");
+ $("#authMessage").textContent="Le code est valable 30 minutes et ne peut être utilisé qu’une seule fois.";
+ const codeInput=$("#recoveryCode"),passwordInput=$("#recoveryPassword"),confirmInput=$("#recoveryPasswordConfirm");
+ codeInput.addEventListener("input",()=>{codeInput.value=codeInput.value.toUpperCase().replace(/\\s+/g,"").slice(0,12)});
+ form.onsubmit=async e=>{
+  e.preventDefault();
+  const code=codeInput.value.trim().toUpperCase().replace(/\\s+/g,"");
+  const password=passwordInput.value;
+  const confirmPassword=confirmInput.value;
+  const message=$("#authMessage");
+  const button=$("#redeemRecoveryBtn");
+  if(!/^[A-HJ-NP-Z2-9]{12}$/.test(code)){message.textContent="Saisis le code complet de 12 caractères reçu auprès de l’assistance.";codeInput.focus();return}
+  if(password.length<10||password.length>72){message.textContent="Le nouveau mot de passe doit contenir entre 10 et 72 caractères.";passwordInput.focus();return}
+  if(password!==confirmPassword){message.textContent="Les deux mots de passe ne correspondent pas.";confirmInput.focus();return}
+  if(!state.client){message.textContent="Connexion au service indisponible. Recharge la page puis réessaie.";return}
+  button.disabled=true;
+  button.textContent="Vérification en cours…";
+  message.textContent="Vérification du code et réinitialisation du mot de passe…";
+  try{
+   const {data,error}=await state.client.functions.invoke("redeem-recovery-code",{body:{code,password}});
+   if(error){
+    let detail=error.message||"Erreur lors de la vérification.";
+    try{const body=error.context&&await error.context.json();if(body?.error)detail=body.error}catch(_){}
+    throw new Error(detail);
+   }
+   if(data?.error||data?.success!==true)throw new Error(data?.error||"Le serveur n’a pas confirmé la réinitialisation.");
+   $("#authTitle").textContent="Mot de passe modifié";
+   $("#authDesc").textContent="Ton compte est prêt. Connecte-toi avec l’e-mail enregistré et ton nouveau mot de passe.";
+   form.innerHTML='<button class="btn primary full" type="button" id="returnLogin">Retour à la connexion</button>';
+   $("#returnLogin").onclick=()=>location.reload();
+   message.textContent=data.message||"Mot de passe modifié. Tu peux maintenant te connecter.";
+  }catch(err){
+   message.textContent=err.message||"Impossible de réinitialiser le mot de passe. Contacte l’assistance.";
+   button.disabled=false;
+   button.textContent="Réinitialiser mon mot de passe";
+  }
+ };
 }
 
 
